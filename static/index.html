@@ -2,44 +2,50 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ReLoop — One Photo, Five Second Lives</title>
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<meta name="theme-color" content="#06231F">
 <style>
-:root{--bg:#faf7f0;--ink:#141414;--card:#fff;--mut:#666;--line:#e5ded0;
---check:#b45309;--repair:#2563eb;--sell:#16a34a;--donate:#9333ea;--recycle:#d97706;--hazardous:#dc2626}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+:root{--bg:#06231F;--ink:#ECFDF5;--card:#0B332C;--card2:#0E3D34;--mut:#A7C4BC;--line:#1D554B;--lime:#A3E635;--deep:#041A16;
+--check:#FBBF24;--repair:#38BDF8;--sell:#A3E635;--donate:#C084FC;--recycle:#2DD4BF;--hazardous:#F87171}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 480px at 85% -10%,#14532D 0,transparent 60%),var(--bg);color:var(--ink)}
 .wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
-.eyebrow{font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
-h1{font-size:44px;line-height:1.02;margin:6px 0 8px;letter-spacing:-.02em}
-.sub{font-size:17px;color:#333;margin:0 0 18px}
+.brand{display:flex;align-items:center;gap:14px;margin:4px 0 6px}
+.brand img{width:58px;height:58px;border-radius:14px;box-shadow:0 6px 24px rgba(163,230,53,.25)}
+.eyebrow{font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime)}
+h1{font-size:46px;line-height:1.02;margin:0;letter-spacing:-.02em}
+h1 .loop{color:var(--lime)}
+.sub{font-size:17px;color:#D1E7DE;margin:10px 0 18px}
 .routes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-.pill{border:2px solid var(--ink);border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px;background:var(--card)}
+.pill{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px;background:var(--card);color:var(--ink)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
-.drop{background:var(--card);border:2px dashed #c9bfa8;border-radius:18px;padding:22px;text-align:center}
+.drop{background:var(--card);border:2px dashed #2A6B5E;border-radius:18px;padding:22px;text-align:center}
 .drop img{max-width:100%;border-radius:12px;margin-top:12px}
-button{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--ink);color:#fff;border-radius:12px;padding:12px 18px;cursor:pointer}
-button.ghost{background:var(--card);color:var(--ink)}
+button{font:inherit;font-weight:800;border:2px solid var(--lime);background:var(--lime);color:var(--deep);border-radius:12px;padding:12px 18px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 button:disabled{opacity:.5}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
 .note{font-size:13px;color:var(--mut);margin-top:10px}
-.banner{display:none;background:#fff7e0;border:1px solid #e8c96a;border-radius:12px;padding:10px 14px;margin:14px 0;font-size:14px}
+.banner{display:none;background:#3A2E07;border:1px solid #A16207;color:#FEF3C7;border-radius:12px;padding:10px 14px;margin:14px 0;font-size:14px}
 .grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
 @media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--mut);border-radius:16px;padding:14px}
 .card h3{margin:0 0 4px;font-size:18px;text-transform:capitalize}
 .meta{font-size:13px;color:var(--mut)}
 .route{font-weight:800;text-transform:uppercase;font-size:12px;letter-spacing:.08em}
-.reason{font-size:14px;margin:8px 0}
-.q{background:#f4efe3;border-radius:10px;padding:10px;font-size:14px}
+.reason{font-size:14px;margin:8px 0;color:#D1E7DE}
+.q{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px}
 .q button{padding:6px 12px;font-size:13px;margin:6px 6px 0 0}
-.conf{height:6px;background:#eee;border-radius:3px;overflow:hidden;margin-top:8px}
-.conf i{display:block;height:100%;background:var(--ink)}
-textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:14px}
+.conf{height:6px;background:#123F36;border-radius:3px;overflow:hidden;margin-top:8px}
+.conf i{display:block;height:100%;background:var(--lime)}
+textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:14px;background:var(--deep);color:var(--ink)}
 section.out{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px}
-input[type=number]{width:90px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit}
+input[type=number]{width:90px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--deep);color:var(--ink)}
 footer{color:var(--mut);font-size:13px;margin-top:28px}
 </style></head><body><div class="wrap">
 <div class="row" style="justify-content:flex-end;margin:0 0 8px"><button class="ghost" id="langBtn" type="button" aria-label="Switch language / Ganti bahasa">Bahasa Indonesia</button></div>
-<div class="eyebrow">Nebius Token Factory · NVIDIA Nemotron 3.5 Super VL</div>
-<h1>ReLoop</h1>
+<div class="brand"><img src="/logo.svg" alt="ReLoop logo — a loop of five route arcs" width="58" height="58">
+<div><div class="eyebrow">Nebius Token Factory · NVIDIA Nemotron 3.5 Super VL</div>
+<h1>Re<span class="loop">Loop</span></h1></div></div>
 <p class="sub"><b>One photo, five second lives.</b> Photograph a pile of unused or broken things. ReLoop identifies every item and routes it: repair, sell, donate, recycle, or hazardous handling.</p>
 <div class="routes" id="routePills"></div>
 
@@ -91,7 +97,7 @@ footer{color:var(--mut);font-size:13px;margin-top:28px}
 <footer>Vision: NVIDIA Nemotron 3.5 Super VL via Nebius Token Factory. Routes are decided by transparent app rules — hazardous items always go to official facilities, never sell/donate. ReLoop evaluates only; it never moves money.</footer>
 </div>
 <script>
-const ROUTES={check:'#b45309',repair:'#2563eb',sell:'#16a34a',donate:'#9333ea',recycle:'#d97706',hazardous:'#dc2626'};
+const ROUTES={check:'#FBBF24',repair:'#38BDF8',sell:'#A3E635',donate:'#C084FC',recycle:'#2DD4BF',hazardous:'#F87171'};
 const LABEL={check:'Check first',repair:'Repair',sell:'Sell',donate:'Donate',recycle:'Recycle · waste bank',hazardous:'Hazardous — official facility'};
 let items=[],answers={},imageB64=null,mime='image/jpeg';
 document.getElementById('routePills').innerHTML=Object.keys(ROUTES).filter(r=>r!=='check').map(r=>

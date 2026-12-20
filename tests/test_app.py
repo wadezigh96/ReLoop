@@ -39,3 +39,12 @@ def test_demo_photo_embedded_jpeg():
     assert app.DEMO_PHOTO_BYTES[:3] == b"\xff\xd8\xff"  # JPEG magic
     assert app.DEMO_PHOTO_BYTES[-2:] == b"\xff\xd9"  # JPEG EOI
     assert len(app.DEMO_PHOTO_BYTES) > 10_000
+
+
+def test_logo_svg_and_dark_identity():
+    logo = (Path(__file__).parent.parent / "static" / "logo.svg").read_text()
+    assert logo.count("<path") >= 5  # five route arcs + arrowhead
+    assert "#06231F" in logo and "#A3E635" in logo
+    html = (Path(__file__).parent.parent / "static" / "index.html").read_text()
+    assert '/logo.svg' in html and '#06231F' in html
+    assert '#faf7f0' not in html  # old cream identity is gone

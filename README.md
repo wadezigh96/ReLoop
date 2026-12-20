@@ -1,3 +1,5 @@
+<img src="static/logo.svg" alt="ReLoop logo — a loop of five route arcs" width="96">
+
 # ReLoop — One Photo, Five Second Lives
 
 Photograph one pile of unused or broken household items. **NVIDIA Nemotron

@@ -56,6 +56,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.path in ("/", "/index.html"):
             self._send(200, (ROOT / "static" / "index.html").read_bytes(),
                        "text/html; charset=utf-8")
+        elif self.path in ("/logo.svg", "/favicon.svg", "/favicon.ico"):
+            self._send(200, (ROOT / "static" / "logo.svg").read_bytes(),
+                       "image/svg+xml")
         elif self.path == "/api/health":
             self._send(200, {"ok": True, "live": has_key(),
                              "model": "nvidia/Nemotron-3.5-Super-VL"})
