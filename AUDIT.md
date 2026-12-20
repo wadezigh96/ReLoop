@@ -1,7 +1,7 @@
 # ReLoop audit — honest limits
 
 Last reviewed 21 Dec 2026, alongside the MCP server addition.
-28 automated tests (`tests/`), CI on every push
+37 automated tests (`tests/`), CI on every push
 (`.github/workflows/ci.yml`). No third-party security audit.
 
 ## What is enforced in code
@@ -11,7 +11,15 @@ Last reviewed 21 Dec 2026, alongside the MCP server addition.
   `still_works` boolean (`reloop/validate.py`) and cannot set a route
   or clear a hazard. `route_items` marks hazardous items
   `overridable: false`. Covered by tests.
-- **Listing drafts refuse hazardous items** (`reloop/outputs.py`).
+- **Listing gate.** Listing drafts refuse hazardous items, single-use
+  waste (trash-bag liners, bandages, tissues, packaging), and
+  unknown/unverified items (`reloop/outputs.py`). Unknown condition,
+  low confidence, uncertain identity, worn textiles, and untested
+  electronics route to `check` with a verification question; only
+  good-condition or owner-confirmed items are `listing_eligible`.
+  Single-use waste is also excluded from waste-bank deposit cards
+  (`deposit_eligible: false`). Regression-tested against a real live
+  pile that produced junk listings on 21 Dec 2026.
 - **Input caps.** Photos ≤ 8 MB decoded, checked by magic bytes, not
   file name; ≤ 50 items; strings capped at 200 chars with control
   characters stripped; confidence clamped to 0–1; weights 0–1000 kg.
@@ -55,6 +63,7 @@ Last reviewed 21 Dec 2026, alongside the MCP server addition.
 - **Demo photo/result are fixtures.** The 10 licensed test photos are
   not in the git repo (binary); sources and licenses are in
   `fixtures/photos/SOURCES.md`.
-- **Not deployed publicly yet.** The web app runs locally; a hosted
-  demo needs hosting plus a server-side key, which changes the risk
-  profile above and needs its own review.
+- **Public demo is live** at https://reloop-t6zy.onrender.com/
+  (Render free tier, server-side key in host env). Anyone with the URL
+  can spend a small amount of the owner's Nebius credit per photo
+  (well under one US cent); there is no per-visitor rate limit yet.

@@ -14,7 +14,7 @@ MAX_PHOTO_BYTES = 8 * 1024 * 1024          # 8 MB decoded photo cap
 MAX_ITEMS = 50
 MAX_STRING = 200
 CONDITIONS = ("good", "worn", "damaged", "broken", "unknown")
-ROUTES = ("repair", "sell", "donate", "recycle", "hazardous")
+ROUTES = ("check", "repair", "sell", "donate", "recycle", "hazardous")
 
 _MAGIC = (
     (b"\xff\xd8\xff", "image/jpeg"),

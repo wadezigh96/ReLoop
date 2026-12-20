@@ -13,6 +13,13 @@ Rules:
   canister, sharp broken glass...). Empty list if none.
 - confidence: 0.0-1.0, honest. Crowded piles lower confidence.
 - suggested_route is a hint only; the app decides with its own rules.
+  Never suggest sell/donate for an item whose condition is unknown,
+  an unidentified/partially visible object, or untested electronics
+  (adapters, chargers, possible power banks) — suggest "check".
+  Single-use waste (trash-bag liners, bandages/adhesive strips,
+  tissues, packaging, disposable items) is never sell/donate —
+  suggest "recycle". A waste bin itself is a reusable item; its
+  liner is waste.
 - TEXTILES: piles of clothes are the most common pile. Do not collapse
   clothing into one generic "fabric bundle". Split visible garments by
   type and colour when you can (e.g. "blue denim jeans", "white t-shirt",
@@ -44,8 +51,8 @@ ITEM_SCHEMA = {
                     "hazards": {"type": "array", "items": {"type": "string"}},
                     "suggested_route": {
                         "type": "string",
-                        "enum": ["repair", "sell", "donate", "recycle",
-                                 "hazardous"]},
+                        "enum": ["check", "repair", "sell", "donate",
+                                 "recycle", "hazardous"]},
                     "verification_question": {"type": ["string", "null"]},
                 },
                 "required": ["name", "condition", "material", "confidence",

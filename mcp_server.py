@@ -61,9 +61,11 @@ TOOLS = [
             "Analyze one photo of a pile of unused/broken household "
             "items with NVIDIA Nemotron vision on Nebius Token Factory. "
             "Returns each item with condition, material, confidence "
-            "label, and a deterministic route (repair/sell/donate/"
-            "recycle/hazardous). Without a Nebius key, returns a "
-            "labelled recorded demo (mode=demo)."),
+            "label, and a deterministic route (check/repair/sell/"
+            "donate/recycle/hazardous). Unknown/unverified items and "
+            "untested electronics route to check, never a listing; "
+            "single-use waste is never listed. Without a Nebius key, "
+            "returns a labelled recorded demo (mode=demo)."),
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -95,13 +97,16 @@ TOOLS = [
     {
         "name": "draft_listing",
         "description": (
-            "Draft a sell/donate listing for one item. Refuses "
-            "hazardous items. Never invents a price."),
+            "Draft a sell/donate listing for one clearly usable item. "
+            "Refuses hazardous, single-use waste, and unknown/"
+            "unverified items (pass answers={name:{still_works:true}} "
+            "after the owner confirms). Never invents a price."),
         "inputSchema": {
             "type": "object",
             "properties": {
                 "item": ITEM_SCHEMA,
                 "route": {"type": "string", "enum": ["sell", "donate"]},
+                "answers": {"type": "object"},
             },
             "required": ["item"],
         },
@@ -175,7 +180,8 @@ def call_tool(name: str, args: dict) -> dict:
         return {"mode": "rules", "items": items,
                 "summary": summarize(items)}
     if name == "draft_listing":
-        return draft_listing(args.get("item") or {}, args.get("route"))
+        return draft_listing(args.get("item") or {}, args.get("route"),
+                             args.get("answers"))
     if name == "deposit_card":
         return deposit_card(args.get("items") or [], args.get("weights_kg"))
     raise ValidationError(f"unknown tool: {name}")

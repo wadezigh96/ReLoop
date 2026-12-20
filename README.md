@@ -13,6 +13,12 @@ item to one of five second lives:
 
 When a photo cannot decide, ReLoop asks one verification question
 ("Does the fan still turn on?") and the answer changes the route.
+Unknown/unverified items and untested electronics (adapters, possible
+power banks) route to **Check first** — never straight to a listing.
+Single-use waste (trash-bag liners, bandages, tissues, packaging) is
+never listed and never put on a waste-bank deposit card. A listing is
+drafted only for clearly usable items: good visible condition, or
+confirmed usable by the owner.
 Outputs: an action card per item, a sell/donate listing draft, a
 waste-bank deposit card, and kilograms diverted from weight **you**
 enter — never guessed from the photo.

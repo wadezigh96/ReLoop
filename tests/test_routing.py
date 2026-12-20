@@ -47,7 +47,88 @@ def test_clothes_donate():
 
 def test_low_confidence_asks_first():
     r = route_item(item("mystery object", "unknown", confidence=0.3))
-    assert r["needs_verification"]
+    assert r["route"] == "check" and r["needs_verification"]
+    assert not r["listing_eligible"]
+
+
+# --- Regression: live pile that produced junk listings (21 Dec 2026) ---
+USER_PILE = [
+    item("white rectangular device (possible power bank)",
+         "unknown", "unknown"),
+    item("black waste bin", "good", "plastic"),
+    item("black plastic trash bag liner", "good", "plastic"),
+    item("white two-pin power adapter", "unknown", "plastic"),
+    item("white power adapter (partially visible, top right)",
+         "unknown", "plastic"),
+    item("pink adhesive strip or bandage", "unknown", "unknown"),
+]
+
+
+def test_user_pile_no_junk_listings():
+    routed = route_all(USER_PILE)
+    by_name = {i["name"]: i for i in routed}
+    # Only the clearly usable waste bin may be listed (donate).
+    listed = [i["name"] for i in routed if i["listing_eligible"]]
+    assert listed == ["black waste bin"]
+    assert by_name["black waste bin"]["route"] == "donate"
+    # Possible power bank + adapters: check first, with a question.
+    for name in ("white rectangular device (possible power bank)",
+                 "white two-pin power adapter",
+                 "white power adapter (partially visible, top right)"):
+        r = by_name[name]
+        assert r["route"] == "check" and r["needs_verification"], name
+        assert r["verification_question"], name
+    # Single-use waste: recycle/trash, never listed, never a deposit.
+    for name in ("black plastic trash bag liner",
+                 "pink adhesive strip or bandage"):
+        r = by_name[name]
+        assert r["route"] == "recycle", name
+        assert not r["listing_eligible"] and not r["deposit_eligible"]
+
+
+def test_unknown_condition_never_sell_or_donate():
+    for name in ("wooden stool", "clothes", "shoes", "mystery box"):
+        r = route_item(item(name, "unknown"))
+        assert r["route"] == "check" and not r["listing_eligible"], name
+
+
+def test_electronics_need_confirmation_before_listing():
+    fan = item("electric fan", "good")
+    assert route_item(fan)["route"] == "check"
+    ok = route_item(fan, {"electric fan": {"still_works": True}})
+    assert ok["route"] == "sell" and ok["listing_eligible"]
+
+
+def test_power_bank_confirmed_safe_sells_dead_is_hazardous():
+    bank = item("power bank", "unknown")
+    assert route_item(bank)["route"] == "check"
+    ok = route_item(bank, {"power bank": {"still_works": True}})
+    assert ok["route"] == "sell" and ok["listing_eligible"]
+    dead = route_item(bank, {"power bank": {"still_works": False}})
+    assert dead["route"] == "hazardous" and not dead["listing_eligible"]
+
+
+def test_adapter_confirmed_donates_dead_is_ewaste():
+    adapter = item("white two-pin power adapter", "unknown", "plastic")
+    ok = route_item(adapter, {adapter["name"]: {"still_works": True}})
+    assert ok["route"] == "donate" and ok["listing_eligible"]
+    dead = route_item(adapter, {adapter["name"]: {"still_works": False}})
+    assert dead["route"] == "hazardous"
+
+
+def test_single_use_never_listed_even_if_confirmed():
+    liner = item("black plastic trash bag liner", "good", "plastic")
+    r = route_item(liner, {liner["name"]: {"still_works": True}})
+    assert r["route"] == "recycle" and not r["listing_eligible"]
+
+
+def test_worn_clothes_check_then_donate_or_recycle():
+    clothes = item("mixed clothing", "worn", "cotton")
+    assert route_item(clothes)["route"] == "check"
+    ok = route_item(clothes, {"mixed clothing": {"still_works": True}})
+    assert ok["route"] == "donate" and ok["listing_eligible"]
+    bad = route_item(clothes, {"mixed clothing": {"still_works": False}})
+    assert bad["route"] == "recycle" and bad["deposit_eligible"]
 
 
 def test_summary_counts_all_routes():

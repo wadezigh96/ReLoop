@@ -81,9 +81,41 @@ def test_draft_listing_refuses_hazardous():
 
 
 def test_draft_listing_no_invented_price():
-    draft = draft_listing(dict(FAN, condition="good"), "sell")
+    # Electronics list only after the owner confirms they work.
+    draft = draft_listing(dict(FAN, condition="good"), "sell",
+                          {"electric fan": {"still_works": True}})
     assert "For sale: electric fan" in draft["body"]
     assert "$" not in draft["body"]
+
+
+def test_draft_listing_refuses_unverified_and_single_use():
+    for raw, route in (
+            ({"name": "white two-pin power adapter",
+              "condition": "unknown", "material": "plastic",
+              "confidence": 0.9, "hazards": []}, "sell"),
+            ({"name": "black plastic trash bag liner",
+              "condition": "good", "material": "plastic",
+              "confidence": 0.9, "hazards": []}, "sell"),
+            ({"name": "pink adhesive strip or bandage",
+              "condition": "unknown", "material": "unknown",
+              "confidence": 0.9, "hazards": []}, "donate"),
+            (dict(FAN, condition="good"), "sell")):  # unconfirmed fan
+        try:
+            draft_listing(raw, route)
+            assert False, f"expected refusal for {raw['name']}"
+        except ValidationError:
+            pass
+
+
+def test_deposit_card_excludes_single_use_waste():
+    card = deposit_card([
+        {"name": "pink adhesive strip or bandage", "condition": "unknown",
+         "material": "unknown", "confidence": 0.9, "hazards": []},
+        {"name": "black plastic trash bag liner", "condition": "good",
+         "material": "plastic", "confidence": 0.9, "hazards": []},
+        CARDBOARD], {"cardboard boxes": 1.0})
+    assert [r["name"] for r in card["rows"]] == ["cardboard boxes"]
+    assert card["total_kg"] == 1.0 and len(card["skipped"]) == 2
 
 
 def test_deposit_card_user_weights_only():

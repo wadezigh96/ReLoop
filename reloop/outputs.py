@@ -2,25 +2,40 @@
 
 Shared by the web app and the MCP server. Drafts only use facts the
 user/model actually reported — no invented prices, weights, or claims.
-Hazardous items are refused: they must never be listed for sale/donation.
+
+Listing gate: only clearly usable items may be listed — good visible
+condition, or a positive verification answer. Hazardous items,
+single-use waste, and unknown/unverified items are refused, even if
+the caller asks for a sell/donate route explicitly.
 """
 from __future__ import annotations
 
 from .routing import route_item
-from .validate import ValidationError, validate_item, validate_weight_kg
+from .validate import (ValidationError, validate_answers, validate_item,
+                       validate_weight_kg)
 
 
-def draft_listing(raw_item: dict, route: str | None = None) -> dict:
+def draft_listing(raw_item: dict, route: str | None = None,
+                  answers: dict | None = None) -> dict:
     item = validate_item(raw_item)
-    decided = route_item(item)
-    route = route or decided["route"]
+    decided = route_item(item, validate_answers(answers))
     if decided["route"] == "hazardous" or route == "hazardous":
         raise ValidationError(
             "hazardous items cannot be listed — take them to an official "
             "hazardous-waste / e-waste facility")
+    if not decided["listing_eligible"]:
+        raise ValidationError(
+            f"not listable yet ({decided['route']}): {decided['reason']} "
+            "Listings are only drafted for clearly usable items — "
+            "good condition, or confirmed usable by the owner.")
+    route = route or decided["route"]
     if route not in ("sell", "donate"):
         raise ValidationError(
             f"draft_listing only drafts sell/donate listings, not {route!r}")
+    if route != decided["route"]:
+        raise ValidationError(
+            f"route is {decided['route']!r} by the rules; refusing to "
+            f"draft it as {route!r}")
     verb = "For sale" if route == "sell" else "Free to a good home"
     title = f"{verb}: {item['name']}"[:120]
     lines = [
@@ -43,8 +58,10 @@ def draft_listing(raw_item: dict, route: str | None = None) -> dict:
 
 
 def deposit_card(raw_items: list, weights_kg: dict | None = None) -> dict:
-    """Waste-bank deposit card for recycle-route items.
+    """Waste-bank deposit card for deposit-eligible recycle items.
 
+    Single-use waste (bandages, tissues, trash-bag liners) routes to
+    recycle/trash honestly but is never a waste-bank deposit.
     weights_kg maps item id or name -> kilograms the USER weighed.
     Weight is never guessed from a photo; unweighed items are listed
     without a weight and excluded from the total.
@@ -58,7 +75,7 @@ def deposit_card(raw_items: list, weights_kg: dict | None = None) -> dict:
     rows, total, skipped = [], 0.0, []
     for item in items:
         decided = route_item(item)
-        if decided["route"] != "recycle":
+        if decided["route"] != "recycle" or not decided["deposit_eligible"]:
             skipped.append({"name": item["name"], "route": decided["route"]})
             continue
         weight = weights.get(item["id"], weights.get(item["name"]))
@@ -74,7 +91,7 @@ def deposit_card(raw_items: list, weights_kg: dict | None = None) -> dict:
                   else "not weighed yet")
         lines.append(f"- {row['name']} ({row['material']}): {weight}")
     if not rows:
-        lines.append("- No recycle-route items in this pile.")
+        lines.append("- No waste-bank deposit items in this pile.")
     lines += ["", f"Total weighed: {round(total, 3)} kg "
                   "(user-entered weights only)"]
     return {"mode": "draft", "card": "\n".join(lines), "rows": rows,

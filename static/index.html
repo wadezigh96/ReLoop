@@ -4,7 +4,7 @@
 <title>ReLoop — One Photo, Five Second Lives</title>
 <style>
 :root{--bg:#faf7f0;--ink:#141414;--card:#fff;--mut:#666;--line:#e5ded0;
---repair:#2563eb;--sell:#16a34a;--donate:#9333ea;--recycle:#d97706;--hazardous:#dc2626}
+--check:#b45309;--repair:#2563eb;--sell:#16a34a;--donate:#9333ea;--recycle:#d97706;--hazardous:#dc2626}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 .wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
 .eyebrow{font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
@@ -91,10 +91,10 @@ footer{color:var(--mut);font-size:13px;margin-top:28px}
 <footer>Vision: NVIDIA Nemotron 3.5 Super VL via Nebius Token Factory. Routes are decided by transparent app rules — hazardous items always go to official facilities, never sell/donate. ReLoop evaluates only; it never moves money.</footer>
 </div>
 <script>
-const ROUTES={repair:'#2563eb',sell:'#16a34a',donate:'#9333ea',recycle:'#d97706',hazardous:'#dc2626'};
-const LABEL={repair:'Repair',sell:'Sell',donate:'Donate',recycle:'Recycle · waste bank',hazardous:'Hazardous — official facility'};
+const ROUTES={check:'#b45309',repair:'#2563eb',sell:'#16a34a',donate:'#9333ea',recycle:'#d97706',hazardous:'#dc2626'};
+const LABEL={check:'Check first',repair:'Repair',sell:'Sell',donate:'Donate',recycle:'Recycle · waste bank',hazardous:'Hazardous — official facility'};
 let items=[],answers={},imageB64=null,mime='image/jpeg';
-document.getElementById('routePills').innerHTML=Object.keys(ROUTES).map(r=>
+document.getElementById('routePills').innerHTML=Object.keys(ROUTES).filter(r=>r!=='check').map(r=>
  `<span class="pill"><span class="dot" style="background:${ROUTES[r]}"></span>${LABEL[r]}</span>`).join('');
 const $=id=>document.getElementById(id);
 $('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
@@ -122,7 +122,7 @@ function show(d,isDemo){items=d.items;answers={};
 async function reroute(){const d=await(await fetch('/api/reroute',{method:'POST',
  headers:{'Content-Type':'application/json'},body:JSON.stringify({items,answers})})).json();
  items=d.items;render()}
-function answer(name,works){answers[name.toLowerCase()]={still_works:works};reroute()}
+function answer(id,works){answers[id]={still_works:works};reroute()}
 function render(){const counts={};items.forEach(i=>counts[i.route]=(counts[i.route]||0)+1);
  $('summary').innerHTML=Object.keys(ROUTES).filter(r=>counts[r]).map(r=>
   `<span class="pill"><span class="dot" style="background:${ROUTES[r]}"></span>${LABEL[r]}: ${counts[r]}</span>`).join('');
@@ -132,14 +132,14 @@ function render(){const counts={};items.forEach(i=>counts[i.route]=(counts[i.rou
   <div class="meta">${i.condition} · ${i.material}${i.hazards&&i.hazards.length?' · ⚠ '+i.hazards.join(', '):''}</div>
   <p class="reason">${i.reason}</p>
   ${i.verification_question?`<div class="q"><b>Quick check before we route this →</b><br>${i.verification_question}<br>
-    <button onclick="answer('${i.name.replace(/'/g,"\\'")}',true)">Yes</button>
-    <button class="ghost" onclick="answer('${i.name.replace(/'/g,"\\'")}',false)">No</button></div>`:''}
+    <button onclick="answer('${i.id}',true)">Yes</button>
+    <button class="ghost" onclick="answer('${i.id}',false)">No</button></div>`:''}
   <div class="meta" style="margin-top:8px">${(i.confidence||0)>=0.8?'Likely':(i.confidence||0)>=0.5?'Probably':'Not sure — please confirm'} · ${Math.round((i.confidence||0)*100)}%</div>
   <div class="conf"><i style="width:${Math.round((i.confidence||0)*100)}%"></i></div></div>`).join('');
- const sell=items.filter(i=>['sell','donate'].includes(i.route));
+ const sell=items.filter(i=>i.listing_eligible);
  $('listingBox').hidden=!sell.length;
  $('listing').value=sell.map(i=>`${i.route==='sell'?'FOR SALE':'FREE / DONATE'}: ${i.name} (${i.condition}, ${i.material}). Pickup only. Message me if interested.`).join('\n');
- const rec=items.filter(i=>i.route==='recycle');
+ const rec=items.filter(i=>i.route==='recycle'&&i.deposit_eligible);
  $('depositBox').hidden=!rec.length;
  $('deposit').value='WASTE BANK DEPOSIT\n'+rec.map(i=>`- ${i.name} (${i.material})`).join('\n')+'\nSorted at home with ReLoop.';
  $('kgBox').hidden=!items.length;
