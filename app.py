@@ -13,13 +13,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from reloop.client import analyze_photo_bytes, has_credentials
+from reloop.demo_photo import DEMO_PHOTO_BYTES
 from reloop.routing import route_all, summarize
 from reloop.validate import (ValidationError, decode_base64_photo,
                              validate_answers, validate_items)
 
 ROOT = Path(__file__).parent
 DEMO_RESULT = ROOT / "fixtures" / "demo_result.json"
-DEMO_PHOTO = ROOT / "fixtures" / "photos" / "01-cluttered-room.jpg"
 MAX_BODY = 12 * 1024 * 1024  # 12 MB upload cap
 
 
@@ -62,11 +62,8 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/api/demo":
             self._send(200, demo_payload())
         elif self.path == "/demo-photo.jpg":
-            if DEMO_PHOTO.exists():
-                self._send(200, DEMO_PHOTO.read_bytes(), "image/jpeg")
-            else:  # binary fixtures may not be in every checkout
-                self._send(404, {"error": "demo photo not in this checkout; "
-                                          "recorded result still works"})
+            # Embedded copy: the binary fixture is not in the repo/deploy.
+            self._send(200, DEMO_PHOTO_BYTES, "image/jpeg")
         else:
             self._send(404, {"error": "not found"})
 

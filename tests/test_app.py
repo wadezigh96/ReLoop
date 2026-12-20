@@ -31,3 +31,11 @@ def test_analyze_payload_uses_mocked_nemotron():
     routes = {i["name"]: i["route"] for i in d["items"]}
     assert routes["electric fan"] == "repair"
     assert routes["swollen lithium battery"] == "hazardous"
+
+
+def test_demo_photo_embedded_jpeg():
+    # /demo-photo.jpg must work in a fresh checkout/deploy where the
+    # binary fixture is absent: bytes are embedded as base64 text.
+    assert app.DEMO_PHOTO_BYTES[:3] == b"\xff\xd8\xff"  # JPEG magic
+    assert app.DEMO_PHOTO_BYTES[-2:] == b"\xff\xd9"  # JPEG EOI
+    assert len(app.DEMO_PHOTO_BYTES) > 10_000
