@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReLoop — One Photo, Five Second Lives</title>
+<style>
+:root{--bg:#faf7f0;--ink:#141414;--card:#fff;--mut:#666;--line:#e5ded0;
+--repair:#2563eb;--sell:#16a34a;--donate:#9333ea;--recycle:#d97706;--hazardous:#dc2626}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+.eyebrow{font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+h1{font-size:44px;line-height:1.02;margin:6px 0 8px;letter-spacing:-.02em}
+.sub{font-size:17px;color:#333;margin:0 0 18px}
+.routes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.pill{border:2px solid var(--ink);border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px;background:var(--card)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.drop{background:var(--card);border:2px dashed #c9bfa8;border-radius:18px;padding:22px;text-align:center}
+.drop img{max-width:100%;border-radius:12px;margin-top:12px}
+button{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--ink);color:#fff;border-radius:12px;padding:12px 18px;cursor:pointer}
+button.ghost{background:var(--card);color:var(--ink)}
+button:disabled{opacity:.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.banner{display:none;background:#fff7e0;border:1px solid #e8c96a;border-radius:12px;padding:10px 14px;margin:14px 0;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--mut);border-radius:16px;padding:14px}
+.card h3{margin:0 0 4px;font-size:18px;text-transform:capitalize}
+.meta{font-size:13px;color:var(--mut)}
+.route{font-weight:800;text-transform:uppercase;font-size:12px;letter-spacing:.08em}
+.reason{font-size:14px;margin:8px 0}
+.q{background:#f4efe3;border-radius:10px;padding:10px;font-size:14px}
+.q button{padding:6px 12px;font-size:13px;margin:6px 6px 0 0}
+.conf{height:6px;background:#eee;border-radius:3px;overflow:hidden;margin-top:8px}
+.conf i{display:block;height:100%;background:var(--ink)}
+textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:14px}
+section.out{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px}
+input[type=number]{width:90px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit}
+footer{color:var(--mut);font-size:13px;margin-top:28px}
+</style></head><body><div class="wrap">
+<div class="eyebrow">Nebius Token Factory · NVIDIA Nemotron 3.5 Super VL</div>
+<h1>ReLoop</h1>
+<p class="sub"><b>One photo, five second lives.</b> Photograph a pile of unused or broken things. ReLoop identifies every item and routes it: repair, sell, donate, recycle, or hazardous handling.</p>
+<div class="routes" id="routePills"></div>
+
+<div class="drop">
+  <div style="font-weight:800;font-size:18px">Photograph your pile</div>
+  <div class="note">Spread items out, good light, one photo. Nothing is stored.</div>
+  <div class="row">
+    <label><button type="button" onclick="document.getElementById('file').click()">Take / upload photo</button></label>
+    <button class="ghost" id="demoBtn" type="button">Try the demo photo</button>
+  </div>
+  <input id="file" type="file" accept="image/*" capture="environment" hidden>
+  <img id="preview" alt="" hidden>
+  <div class="row"><button id="analyze" type="button" disabled>Analyze pile</button></div>
+  <div class="note" id="status"></div>
+</div>
+<div class="banner" id="banner"></div>
+<div id="summary" class="routes"></div>
+<div class="grid" id="cards"></div>
+
+<section class="out" id="listingBox" hidden>
+  <h2 style="margin-top:0">Sell / donate listing draft</h2>
+  <textarea id="listing" readonly></textarea>
+  <div class="row" style="justify-content:flex-start"><button class="ghost" onclick="copyText('listing')">Copy listing</button></div>
+</section>
+<section class="out" id="depositBox" hidden>
+  <h2 style="margin-top:0">Waste-bank deposit card</h2>
+  <textarea id="deposit" readonly></textarea>
+  <div class="row" style="justify-content:flex-start"><button class="ghost" onclick="copyText('deposit')">Copy deposit card</button></div>
+</section>
+<section class="out" id="kgBox" hidden>
+  <h2 style="margin-top:0">Kilograms diverted</h2>
+  <p class="note">ReLoop never guesses weight from a photo. Enter what you actually weighed:</p>
+  <div id="kgRows"></div>
+  <p style="font-size:20px"><b id="kgTotal">0 kg</b> kept out of landfill</p>
+</section>
+<footer>Vision: NVIDIA Nemotron 3.5 Super VL via Nebius Token Factory. Routes are decided by transparent app rules — hazardous items always go to official facilities, never sell/donate. ReLoop evaluates only; it never moves money.</footer>
+</div>
+<script>
+const ROUTES={repair:'#2563eb',sell:'#16a34a',donate:'#9333ea',recycle:'#d97706',hazardous:'#dc2626'};
+const LABEL={repair:'Repair',sell:'Sell',donate:'Donate',recycle:'Recycle · waste bank',hazardous:'Hazardous — official facility'};
+let items=[],answers={},imageB64=null,mime='image/jpeg';
+document.getElementById('routePills').innerHTML=Object.keys(ROUTES).map(r=>
+ `<span class="pill"><span class="dot" style="background:${ROUTES[r]}"></span>${LABEL[r]}</span>`).join('');
+const $=id=>document.getElementById(id);
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
+ mime=f.type||'image/jpeg';const r=new FileReader();
+ r.onload=()=>{imageB64=r.result.split(',')[1];$('preview').src=r.result;$('preview').hidden=false;$('analyze').disabled=false;$('status').textContent='Ready.'};
+ r.readAsDataURL(f)});
+$('demoBtn').onclick=async()=>{$('status').textContent='Loading recorded demo…';
+ const d=await(await fetch('/api/demo')).json();
+ $('preview').src='/demo-photo.jpg';$('preview').hidden=false;show(d,true)};
+$('analyze').onclick=async()=>{$('analyze').disabled=true;$('status').textContent='Nemotron is looking at your pile…';
+ try{const d=await(await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({image_b64:imageB64,mime})})).json();
+  if(d.error)throw new Error(d.error);show(d,d.mode==='demo');}
+ catch(e){$('status').textContent='Analysis failed: '+e.message}
+ $('analyze').disabled=false};
+function show(d,isDemo){items=d.items;answers={};
+ $('banner').style.display=isDemo?'block':'none';
+ $('banner').textContent=isDemo?'Demo mode: recorded real Nemotron result (no API key on this server). Upload still works once a key is set.':'';
+ $('status').textContent=items.length+' items found · model: '+d.model;render()}
+async function reroute(){const d=await(await fetch('/api/reroute',{method:'POST',
+ headers:{'Content-Type':'application/json'},body:JSON.stringify({items,answers})})).json();
+ items=d.items;render()}
+function answer(name,works){answers[name.toLowerCase()]={still_works:works};reroute()}
+function render(){const counts={};items.forEach(i=>counts[i.route]=(counts[i.route]||0)+1);
+ $('summary').innerHTML=Object.keys(ROUTES).filter(r=>counts[r]).map(r=>
+  `<span class="pill"><span class="dot" style="background:${ROUTES[r]}"></span>${LABEL[r]}: ${counts[r]}</span>`).join('');
+ $('cards').innerHTML=items.map(i=>`<div class="card" style="border-top-color:${ROUTES[i.route]}">
+  <div class="route" style="color:${ROUTES[i.route]}">${LABEL[i.route]}</div>
+  <h3>${i.name}</h3>
+  <div class="meta">${i.condition} · ${i.material}${i.hazards&&i.hazards.length?' · ⚠ '+i.hazards.join(', '):''}</div>
+  <p class="reason">${i.reason}</p>
+  ${i.verification_question?`<div class="q"><b>Quick check before we route this →</b><br>${i.verification_question}<br>
+    <button onclick="answer('${i.name.replace(/'/g,"\\'")}',true)">Yes</button>
+    <button class="ghost" onclick="answer('${i.name.replace(/'/g,"\\'")}',false)">No</button></div>`:''}
+  <div class="meta" style="margin-top:8px">${(i.confidence||0)>=0.8?'Likely':(i.confidence||0)>=0.5?'Probably':'Not sure — please confirm'} · ${Math.round((i.confidence||0)*100)}%</div>
+  <div class="conf"><i style="width:${Math.round((i.confidence||0)*100)}%"></i></div></div>`).join('');
+ const sell=items.filter(i=>['sell','donate'].includes(i.route));
+ $('listingBox').hidden=!sell.length;
+ $('listing').value=sell.map(i=>`${i.route==='sell'?'FOR SALE':'FREE / DONATE'}: ${i.name} (${i.condition}, ${i.material}). Pickup only. Message me if interested.`).join('\n');
+ const rec=items.filter(i=>i.route==='recycle');
+ $('depositBox').hidden=!rec.length;
+ $('deposit').value='WASTE BANK DEPOSIT\n'+rec.map(i=>`- ${i.name} (${i.material})`).join('\n')+'\nSorted at home with ReLoop.';
+ $('kgBox').hidden=!items.length;
+ $('kgRows').innerHTML=Object.keys(ROUTES).filter(r=>counts[r]).map(r=>
+  `<p><span class="dot" style="background:${ROUTES[r]}"></span>${LABEL[r]} (${counts[r]} items)
+   <input type="number" min="0" step="0.1" value="0" oninput="kg()"> kg</p>`).join('');kg()}
+function kg(){let t=0;document.querySelectorAll('#kgRows input').forEach(i=>t+=parseFloat(i.value)||0);
+ $('kgTotal').textContent=t.toFixed(1)+' kg'}
+function copyText(id){navigator.clipboard.writeText($(id).value)}
+</script></body></html>

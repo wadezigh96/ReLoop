@@ -1,0 +1,108 @@
+{
+  "photo": "02-garage-sale.jpg",
+  "usage": {
+    "completion_tokens": 2905,
+    "prompt_tokens": 2402,
+    "total_tokens": 5307,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 2347,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 0,
+      "created_cache_tokens": 0,
+      "multimodal_tokens": {
+        "image": 2162
+      }
+    }
+  },
+  "items": [
+    {
+      "name": "wooden trunk",
+      "condition": "worn",
+      "material": "wood",
+      "confidence": 0.95,
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Is the trunk's latch functional?",
+      "route": "donate",
+      "reason": "No damage seen — pass it on.",
+      "needs_verification": true
+    },
+    {
+      "name": "mannequin torso",
+      "condition": "worn",
+      "material": "plaster or composite",
+      "confidence": 0.95,
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Does the mannequin include a stand?",
+      "route": "donate",
+      "reason": "No damage seen — pass it on.",
+      "needs_verification": true
+    },
+    {
+      "name": "red book",
+      "condition": "worn",
+      "material": "paper",
+      "confidence": 0.95,
+      "hazards": [],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "recycle",
+      "reason": "Recyclable material — sort and take to a waste bank.",
+      "needs_verification": false
+    },
+    {
+      "name": "spiral notebook",
+      "condition": "good",
+      "material": "paper",
+      "confidence": 0.95,
+      "hazards": [],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "donate",
+      "reason": "Usable by someone else — donate.",
+      "needs_verification": false
+    },
+    {
+      "name": "green upholstered stool",
+      "condition": "worn",
+      "material": "fabric and wood",
+      "confidence": 0.9,
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Is the stool's frame sturdy?",
+      "route": "donate",
+      "reason": "No damage seen — pass it on.",
+      "needs_verification": true
+    },
+    {
+      "name": "white storage container",
+      "condition": "unknown",
+      "material": "plastic",
+      "confidence": 0.7,
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Does the container have a lid?",
+      "route": "donate",
+      "reason": "No damage seen — pass it on.",
+      "needs_verification": true
+    },
+    {
+      "name": "picture frames",
+      "condition": "unknown",
+      "material": "wood and glass",
+      "confidence": 0.75,
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Are any frames cracked?",
+      "route": "recycle",
+      "reason": "Recyclable material — sort and take to a waste bank.",
+      "needs_verification": false
+    }
+  ]
+}

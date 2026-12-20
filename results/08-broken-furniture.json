@@ -1,0 +1,120 @@
+{
+  "photo": "08-broken-furniture.jpg",
+  "usage": {
+    "completion_tokens": 2423,
+    "prompt_tokens": 1522,
+    "total_tokens": 3945,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 1745,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 0,
+      "created_cache_tokens": 0,
+      "multimodal_tokens": {
+        "image": 1282
+      }
+    }
+  },
+  "items": [
+    {
+      "name": "wooden table or desk (left)",
+      "condition": "damaged",
+      "material": "wood",
+      "confidence": 0.8,
+      "hazards": [],
+      "suggested_route": "repair",
+      "verification_question": "Is the table still structurally intact?",
+      "route": "repair",
+      "reason": "Damaged but repairable — fix before deciding.",
+      "needs_verification": true
+    },
+    {
+      "name": "small wooden chair or stool (left)",
+      "condition": "worn",
+      "material": "wood",
+      "confidence": 0.75,
+      "hazards": [],
+      "suggested_route": "repair",
+      "verification_question": null,
+      "route": "donate",
+      "reason": "No damage seen — pass it on.",
+      "needs_verification": true
+    },
+    {
+      "name": "wooden cabinet or door panel (center, with handwriting)",
+      "condition": "worn",
+      "material": "wood",
+      "confidence": 0.8,
+      "hazards": [],
+      "suggested_route": "repair",
+      "verification_question": null,
+      "route": "recycle",
+      "reason": "Recyclable material — sort and take to a waste bank.",
+      "needs_verification": false
+    },
+    {
+      "name": "metal folding chair (center foreground, lying on side)",
+      "condition": "damaged",
+      "material": "metal",
+      "confidence": 0.85,
+      "hazards": [],
+      "suggested_route": "recycle",
+      "verification_question": "Is the metal folding chair broken or just folded flat?",
+      "route": "repair",
+      "reason": "Damaged but repairable — fix before deciding.",
+      "needs_verification": true
+    },
+    {
+      "name": "wooden table or desk (right)",
+      "condition": "damaged",
+      "material": "wood",
+      "confidence": 0.8,
+      "hazards": [],
+      "suggested_route": "repair",
+      "verification_question": "Is the table still structurally intact?",
+      "route": "repair",
+      "reason": "Damaged but repairable — fix before deciding.",
+      "needs_verification": true
+    },
+    {
+      "name": "small wooden chair or stool (right)",
+      "condition": "worn",
+      "material": "wood",
+      "confidence": 0.75,
+      "hazards": [],
+      "suggested_route": "repair",
+      "verification_question": null,
+      "route": "donate",
+      "reason": "No damage seen — pass it on.",
+      "needs_verification": true
+    },
+    {
+      "name": "long wooden plank or board (diagonal, top of pile)",
+      "condition": "unknown",
+      "material": "wood",
+      "confidence": 0.7,
+      "hazards": [],
+      "suggested_route": "repair",
+      "verification_question": null,
+      "route": "donate",
+      "reason": "No damage seen — pass it on.",
+      "needs_verification": true
+    },
+    {
+      "name": "bucket or pail (far left, near door)",
+      "condition": "unknown",
+      "material": "unknown",
+      "confidence": 0.6,
+      "hazards": [],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "donate",
+      "reason": "No damage seen — pass it on.",
+      "needs_verification": true
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+import json
+import sys
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
+import app
+
+
+def test_demo_payload_routes_items():
+    d = app.demo_payload()
+    assert d["mode"] == "demo" and d["items"]
+    assert sum(d["summary"].values()) == len(d["items"])
+
+
+def test_analyze_payload_uses_mocked_nemotron():
+    fake = {"model": "nvidia/Nemotron-3.5-Super-VL", "usage": {},
+            "items": [{"name": "electric fan", "condition": "broken",
+                       "material": "plastic", "confidence": 0.9,
+                       "hazards": [], "suggested_route": "repair",
+                       "verification_question": "Does the fan still turn on?"},
+                      {"name": "swollen lithium battery", "condition": "damaged",
+                       "material": "lithium", "confidence": 0.95,
+                       "hazards": ["swollen battery"],
+                       "suggested_route": "hazardous",
+                       "verification_question": None}]}
+    import base64
+    with patch.object(app, "analyze_photo", return_value=fake):
+        d = app.analyze_payload(base64.b64encode(b"fakejpg").decode(),
+                                "image/jpeg")
+    routes = {i["name"]: i["route"] for i in d["items"]}
+    assert routes["electric fan"] == "repair"
+    assert routes["swollen lithium battery"] == "hazardous"

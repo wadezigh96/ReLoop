@@ -1,0 +1,113 @@
+{
+ "model": "nvidia/Nemotron-3.5-Super-VL (recorded 21 Dec 2026)",
+ "items": [
+  {
+   "name": "wicker basket",
+   "condition": "good",
+   "material": "wicker",
+   "confidence": 0.9,
+   "hazards": [],
+   "suggested_route": "donate",
+   "verification_question": null
+  },
+  {
+   "name": "metal cooking pot",
+   "condition": "good",
+   "material": "metal",
+   "confidence": 0.9,
+   "hazards": [],
+   "suggested_route": "recycle",
+   "verification_question": null
+  },
+  {
+   "name": "floral handbag",
+   "condition": "worn",
+   "material": "fabric",
+   "confidence": 0.8,
+   "hazards": [],
+   "suggested_route": "donate",
+   "verification_question": null
+  },
+  {
+   "name": "magazine with German text",
+   "condition": "worn",
+   "material": "paper",
+   "confidence": 0.9,
+   "hazards": [],
+   "suggested_route": "recycle",
+   "verification_question": null
+  },
+  {
+   "name": "loose papers and documents",
+   "condition": "worn",
+   "material": "paper",
+   "confidence": 0.9,
+   "hazards": [],
+   "suggested_route": "recycle",
+   "verification_question": null
+  },
+  {
+   "name": "mixed clothing and fabrics",
+   "condition": "worn",
+   "material": "textile",
+   "confidence": 0.8,
+   "hazards": [],
+   "suggested_route": "donate",
+   "verification_question": null
+  },
+  {
+   "name": "cardboard boxes",
+   "condition": "worn",
+   "material": "cardboard",
+   "confidence": 0.8,
+   "hazards": [],
+   "suggested_route": "recycle",
+   "verification_question": null
+  },
+  {
+   "name": "plastic bags",
+   "condition": "worn",
+   "material": "plastic",
+   "confidence": 0.8,
+   "hazards": [],
+   "suggested_route": "recycle",
+   "verification_question": null
+  },
+  {
+   "name": "computer monitor or TV screen",
+   "condition": "unknown",
+   "material": "plastic and glass",
+   "confidence": 0.7,
+   "hazards": [],
+   "suggested_route": "recycle",
+   "verification_question": "Does the screen still turn on?"
+  },
+  {
+   "name": "stuffed animals or plush toys",
+   "condition": "worn",
+   "material": "textile",
+   "confidence": 0.7,
+   "hazards": [],
+   "suggested_route": "donate",
+   "verification_question": null
+  },
+  {
+   "name": "small bottles or containers",
+   "condition": "unknown",
+   "material": "plastic or glass",
+   "confidence": 0.6,
+   "hazards": [],
+   "suggested_route": "recycle",
+   "verification_question": "Are these bottles empty or do they contain chemicals?"
+  },
+  {
+   "name": "straw hat",
+   "condition": "worn",
+   "material": "straw",
+   "confidence": 0.6,
+   "hazards": [],
+   "suggested_route": "donate",
+   "verification_question": null
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+{
+  "photo": "05-cardboard-piles.jpg",
+  "usage": {
+    "completion_tokens": 1282,
+    "prompt_tokens": 1322,
+    "total_tokens": 2604,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 1115,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 0,
+      "created_cache_tokens": 0,
+      "multimodal_tokens": {
+        "image": 1082
+      }
+    }
+  },
+  "items": [
+    {
+      "name": "Cardboard box with Chinese characters",
+      "condition": "worn",
+      "material": "cardboard",
+      "confidence": 0.95,
+      "hazards": [],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "recycle",
+      "reason": "Recyclable material — sort and take to a waste bank.",
+      "needs_verification": false
+    },
+    {
+      "name": "Flattened cardboard boxes",
+      "condition": "worn",
+      "material": "cardboard",
+      "confidence": 0.9,
+      "hazards": [],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "recycle",
+      "reason": "Recyclable material — sort and take to a waste bank.",
+      "needs_verification": false
+    }
+  ]
+}

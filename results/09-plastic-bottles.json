@@ -1,0 +1,48 @@
+{
+  "photo": "09-plastic-bottles.jpg",
+  "usage": {
+    "completion_tokens": 1578,
+    "prompt_tokens": 1442,
+    "total_tokens": 3020,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 1424,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 0,
+      "created_cache_tokens": 0,
+      "multimodal_tokens": {
+        "image": 1202
+      }
+    }
+  },
+  "items": [
+    {
+      "name": "plastic bottles",
+      "condition": "unknown",
+      "material": "plastic",
+      "confidence": 0.85,
+      "hazards": [],
+      "suggested_route": "recycle",
+      "verification_question": "Are the plastic bottles empty and clean?",
+      "route": "recycle",
+      "reason": "Recyclable material — sort and take to a waste bank.",
+      "needs_verification": false
+    },
+    {
+      "name": "sacks or large bags",
+      "condition": "unknown",
+      "material": "fabric or plastic",
+      "confidence": 0.7,
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "What is inside the sacks?",
+      "route": "donate",
+      "reason": "Usable by someone else — donate.",
+      "needs_verification": true
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "photo": "07-ewaste-2.jpg",
+  "usage": {
+    "completion_tokens": 2716,
+    "prompt_tokens": 2402,
+    "total_tokens": 5118,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 2201,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 0,
+      "created_cache_tokens": 0,
+      "multimodal_tokens": {
+        "image": 2162
+      }
+    }
+  },
+  "items": [
+    {
+      "name": "purple plastic C-shaped clip fragment (top right)",
+      "condition": "broken",
+      "material": "plastic",
+      "confidence": 0.95,
+      "hazards": [],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "recycle",
+      "reason": "Broken with no clear repair path — recycle parts.",
+      "needs_verification": true
+    },
+    {
+      "name": "purple plastic C-shaped clip fragment (bottom left)",
+      "condition": "broken",
+      "material": "plastic",
+      "confidence": 0.95,
+      "hazards": [],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "recycle",
+      "reason": "Broken with no clear repair path — recycle parts.",
+      "needs_verification": true
+    },
+    {
+      "name": "clear/translucent plastic shard (vertical, left-center)",
+      "condition": "broken",
+      "material": "plastic",
+      "confidence": 0.9,
+      "hazards": [
+        "sharp edges"
+      ],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "hazardous",
+      "reason": "Possible hazardous material — take to an official hazardous-waste / e-waste facility. Do not open, burn, or throw in household trash.",
+      "needs_verification": false
+    },
+    {
+      "name": "circuit board fragment with gold contacts (right side)",
+      "condition": "broken",
+      "material": "electronic",
+      "confidence": 0.85,
+      "hazards": [],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "hazardous",
+      "reason": "Possible hazardous material — take to an official hazardous-waste / e-waste facility. Do not open, burn, or throw in household trash.",
+      "needs_verification": false
+    },
+    {
+      "name": "beige woven mesh or fabric strips",
+      "condition": "worn",
+      "material": "textile",
+      "confidence": 0.8,
+      "hazards": [],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "donate",
+      "reason": "No damage seen — pass it on.",
+      "needs_verification": true
+    },
+    {
+      "name": "mixed black plastic shreds and debris",
+      "condition": "broken",
+      "material": "plastic",
+      "confidence": 0.9,
+      "hazards": [
+        "sharp edges"
+      ],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "hazardous",
+      "reason": "Possible hazardous material — take to an official hazardous-waste / e-waste facility. Do not open, burn, or throw in household trash.",
+      "needs_verification": false
+    },
+    {
+      "name": "small light brown fragment (top center, possibly cork or wood)",
+      "condition": "broken",
+      "material": "unknown",
+      "confidence": 0.6,
+      "hazards": [],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "recycle",
+      "reason": "Broken with no clear repair path — recycle parts.",
+      "needs_verification": true
+    }
+  ]
+}

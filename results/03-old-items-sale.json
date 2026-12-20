@@ -1,0 +1,204 @@
+{
+  "photo": "03-old-items-sale.jpg",
+  "usage": {
+    "completion_tokens": 3221,
+    "prompt_tokens": 1322,
+    "total_tokens": 4543,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 1948,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 0,
+      "created_cache_tokens": 0,
+      "multimodal_tokens": {
+        "image": 1082
+      }
+    }
+  },
+  "items": [
+    {
+      "name": "Pink crocheted handbag",
+      "condition": "good",
+      "material": "yarn",
+      "confidence": 0.95,
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Is the pink bag free of holes or loose stitches?",
+      "route": "sell",
+      "reason": "Good condition — it still has resale value.",
+      "needs_verification": false
+    },
+    {
+      "name": "Purple crocheted handbag",
+      "condition": "good",
+      "material": "yarn",
+      "confidence": 0.95,
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Is the purple bag free of holes or loose stitches?",
+      "route": "sell",
+      "reason": "Good condition — it still has resale value.",
+      "needs_verification": false
+    },
+    {
+      "name": "Yellow crocheted handbag",
+      "condition": "good",
+      "material": "yarn",
+      "confidence": 0.95,
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Is the yellow bag free of holes or loose stitches?",
+      "route": "sell",
+      "reason": "Good condition — it still has resale value.",
+      "needs_verification": false
+    },
+    {
+      "name": "Blue crocheted handbag",
+      "condition": "good",
+      "material": "yarn",
+      "confidence": 0.95,
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Is the blue bag free of holes or loose stitches?",
+      "route": "sell",
+      "reason": "Good condition — it still has resale value.",
+      "needs_verification": false
+    },
+    {
+      "name": "Green crocheted handbag (top shelf)",
+      "condition": "good",
+      "material": "yarn",
+      "confidence": 0.95,
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Is the top green bag free of holes or loose stitches?",
+      "route": "sell",
+      "reason": "Good condition — it still has resale value.",
+      "needs_verification": false
+    },
+    {
+      "name": "Black crocheted handbag",
+      "condition": "good",
+      "material": "yarn",
+      "confidence": 0.95,
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Is the black bag free of holes or loose stitches?",
+      "route": "sell",
+      "reason": "Good condition — it still has resale value.",
+      "needs_verification": false
+    },
+    {
+      "name": "Green crocheted handbag (lower shelf)",
+      "condition": "good",
+      "material": "yarn",
+      "confidence": 0.95,
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Is the lower green bag free of holes or loose stitches?",
+      "route": "sell",
+      "reason": "Good condition — it still has resale value.",
+      "needs_verification": false
+    },
+    {
+      "name": "Orange crocheted bag (in cart)",
+      "condition": "good",
+      "material": "yarn",
+      "confidence": 0.9,
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Is the orange bag in the cart free of holes or loose stitches?",
+      "route": "sell",
+      "reason": "Good condition — it still has resale value.",
+      "needs_verification": false
+    },
+    {
+      "name": "Red crocheted bag (in cart)",
+      "condition": "good",
+      "material": "yarn",
+      "confidence": 0.9,
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Is the red bag in the cart free of holes or loose stitches?",
+      "route": "sell",
+      "reason": "Good condition — it still has resale value.",
+      "needs_verification": false
+    },
+    {
+      "name": "Blue crocheted vase cover",
+      "condition": "good",
+      "material": "yarn",
+      "confidence": 0.95,
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Is the blue vase cover intact?",
+      "route": "donate",
+      "reason": "No damage seen — pass it on.",
+      "needs_verification": true
+    },
+    {
+      "name": "Green crocheted bottle cover",
+      "condition": "good",
+      "material": "yarn",
+      "confidence": 0.95,
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Is the green bottle cover intact?",
+      "route": "donate",
+      "reason": "No damage seen — pass it on.",
+      "needs_verification": true
+    },
+    {
+      "name": "Small blue crocheted bowl",
+      "condition": "good",
+      "material": "yarn",
+      "confidence": 0.95,
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Is the small blue bowl intact?",
+      "route": "donate",
+      "reason": "No damage seen — pass it on.",
+      "needs_verification": true
+    },
+    {
+      "name": "Wooden cart with wheels",
+      "condition": "good",
+      "material": "wood",
+      "confidence": 0.9,
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Do the cart wheels turn freely?",
+      "route": "donate",
+      "reason": "No damage seen — pass it on.",
+      "needs_verification": true
+    },
+    {
+      "name": "Wooden crate shelving unit",
+      "condition": "good",
+      "material": "wood",
+      "confidence": 0.9,
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Are the wooden crates structurally sound?",
+      "route": "donate",
+      "reason": "No damage seen — pass it on.",
+      "needs_verification": true
+    },
+    {
+      "name": "Burlap fabric drapes",
+      "condition": "good",
+      "material": "fabric",
+      "confidence": 0.9,
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Are the burlap cloths clean and unstained?",
+      "route": "donate",
+      "reason": "No damage seen — pass it on.",
+      "needs_verification": true
+    }
+  ]
+}

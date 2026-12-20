@@ -1,0 +1,60 @@
+{
+  "photo": "04-pile-clothes.jpg",
+  "usage": {
+    "completion_tokens": 2099,
+    "prompt_tokens": 1442,
+    "total_tokens": 3541,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 1842,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 0,
+      "created_cache_tokens": 0,
+      "multimodal_tokens": {
+        "image": 1202
+      }
+    }
+  },
+  "items": [
+    {
+      "name": "plaid checkered bag or sack",
+      "condition": "worn",
+      "material": "fabric",
+      "confidence": 0.7,
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Is the plaid item a reusable bag, blanket, or other household good?",
+      "route": "donate",
+      "reason": "Usable by someone else — donate.",
+      "needs_verification": true
+    },
+    {
+      "name": "dark clothing or fabric bundle",
+      "condition": "worn",
+      "material": "fabric",
+      "confidence": 0.6,
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Is the dark pile clothing, linens, or rags?",
+      "route": "donate",
+      "reason": "Usable by someone else — donate.",
+      "needs_verification": true
+    },
+    {
+      "name": "unidentified debris or small items",
+      "condition": "unknown",
+      "material": "unknown",
+      "confidence": 0.4,
+      "hazards": [],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "donate",
+      "reason": "Low detection confidence — confirm the item first.",
+      "needs_verification": true
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "photo": "10-pet-bales.jpg",
+  "usage": {
+    "completion_tokens": 1664,
+    "prompt_tokens": 1442,
+    "total_tokens": 3106,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 1118,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 0,
+      "created_cache_tokens": 0,
+      "multimodal_tokens": {
+        "image": 1202
+      }
+    }
+  },
+  "items": [
+    {
+      "name": "Clear plastic bottle",
+      "condition": "damaged",
+      "material": "plastic",
+      "confidence": 0.8,
+      "hazards": [],
+      "suggested_route": "recycle",
+      "verification_question": "Are the bottles empty?",
+      "route": "recycle",
+      "reason": "Recyclable material — sort and take to a waste bank.",
+      "needs_verification": false
+    },
+    {
+      "name": "Green plastic bottle",
+      "condition": "damaged",
+      "material": "plastic",
+      "confidence": 0.8,
+      "hazards": [],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "recycle",
+      "reason": "Recyclable material — sort and take to a waste bank.",
+      "needs_verification": false
+    },
+    {
+      "name": "Blue plastic bottle",
+      "condition": "damaged",
+      "material": "plastic",
+      "confidence": 0.7,
+      "hazards": [],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "recycle",
+      "reason": "Recyclable material — sort and take to a waste bank.",
+      "needs_verification": false
+    },
+    {
+      "name": "Orange plastic bottle cap",
+      "condition": "good",
+      "material": "plastic",
+      "confidence": 0.9,
+      "hazards": [],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "donate",
+      "reason": "No damage seen — pass it on.",
+      "needs_verification": true
+    },
+    {
+      "name": "White plastic bottle cap",
+      "condition": "good",
+      "material": "plastic",
+      "confidence": 0.9,
+      "hazards": [],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "donate",
+      "reason": "No damage seen — pass it on.",
+      "needs_verification": true
+    },
+    {
+      "name": "Blue plastic bottle cap",
+      "condition": "good",
+      "material": "plastic",
+      "confidence": 0.8,
+      "hazards": [],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "donate",
+      "reason": "No damage seen — pass it on.",
+      "needs_verification": true
+    },
+    {
+      "name": "Green plastic bottle cap",
+      "condition": "good",
+      "material": "plastic",
+      "confidence": 0.8,
+      "hazards": [],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "donate",
+      "reason": "No damage seen — pass it on.",
+      "needs_verification": true
+    },
+    {
+      "name": "Plastic label or wrapper fragment",
+      "condition": "worn",
+      "material": "plastic",
+      "confidence": 0.7,
+      "hazards": [],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "donate",
+      "reason": "No damage seen — pass it on.",
+      "needs_verification": true
+    }
+  ]
+}

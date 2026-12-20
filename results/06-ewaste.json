@@ -1,0 +1,121 @@
+{
+  "photo": "06-ewaste.jpg",
+  "usage": {
+    "completion_tokens": 3286,
+    "prompt_tokens": 2402,
+    "total_tokens": 5688,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 2742,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 0,
+      "created_cache_tokens": 0,
+      "multimodal_tokens": {
+        "image": 2162
+      }
+    }
+  },
+  "items": [
+    {
+      "name": "Green printed circuit board (PCB)",
+      "condition": "broken",
+      "material": "fiberglass with copper traces",
+      "confidence": 0.9,
+      "hazards": [
+        "sharp broken edges"
+      ],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "hazardous",
+      "reason": "Possible hazardous material — take to an official hazardous-waste / e-waste facility. Do not open, burn, or throw in household trash.",
+      "needs_verification": false
+    },
+    {
+      "name": "Black CPU socket / processor socket",
+      "condition": "damaged",
+      "material": "black plastic with metal pins",
+      "confidence": 0.85,
+      "hazards": [
+        "sharp plastic edges",
+        "exposed metal pins"
+      ],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "hazardous",
+      "reason": "Possible hazardous material — take to an official hazardous-waste / e-waste facility. Do not open, burn, or throw in household trash.",
+      "needs_verification": false
+    },
+    {
+      "name": "Intel integrated circuit chip (SPD67290CE)",
+      "condition": "worn",
+      "material": "black ceramic/plastic package",
+      "confidence": 0.95,
+      "hazards": [],
+      "suggested_route": "recycle",
+      "verification_question": "Does this chip still function?",
+      "route": "hazardous",
+      "reason": "Possible hazardous material — take to an official hazardous-waste / e-waste facility. Do not open, burn, or throw in household trash.",
+      "needs_verification": false
+    },
+    {
+      "name": "Small green circuit board fragment (marked '02')",
+      "condition": "broken",
+      "material": "fiberglass PCB",
+      "confidence": 0.9,
+      "hazards": [
+        "sharp broken edges"
+      ],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "hazardous",
+      "reason": "Possible hazardous material — take to an official hazardous-waste / e-waste facility. Do not open, burn, or throw in household trash.",
+      "needs_verification": false
+    },
+    {
+      "name": "Black plastic connector housing",
+      "condition": "damaged",
+      "material": "black plastic",
+      "confidence": 0.8,
+      "hazards": [
+        "sharp plastic edges"
+      ],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "hazardous",
+      "reason": "Possible hazardous material — take to an official hazardous-waste / e-waste facility. Do not open, burn, or throw in household trash.",
+      "needs_verification": false
+    },
+    {
+      "name": "Metal pin header / connector pins",
+      "condition": "worn",
+      "material": "metal",
+      "confidence": 0.9,
+      "hazards": [
+        "sharp metal pins"
+      ],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "hazardous",
+      "reason": "Possible hazardous material — take to an official hazardous-waste / e-waste facility. Do not open, burn, or throw in household trash.",
+      "needs_verification": false
+    },
+    {
+      "name": "Beige plastic housing fragments",
+      "condition": "broken",
+      "material": "beige plastic",
+      "confidence": 0.7,
+      "hazards": [
+        "sharp plastic edges"
+      ],
+      "suggested_route": "recycle",
+      "verification_question": null,
+      "route": "hazardous",
+      "reason": "Possible hazardous material — take to an official hazardous-waste / e-waste facility. Do not open, burn, or throw in household trash.",
+      "needs_verification": false
+    }
+  ]
+}
