@@ -46,7 +46,9 @@ def route_item(item: dict, answers: dict | None = None) -> dict:
     condition = str(item.get("condition", "")).lower()
     confidence = float(item.get("confidence") or 0)
     text = _text(item)
-    ans = answers.get(name, {}) if isinstance(answers, dict) else {}
+    ans = {}
+    if isinstance(answers, dict):
+        ans = answers.get(str(item.get("id", "")), answers.get(name, {})) or {}
 
     # 1. Safety first: anything hazardous never goes to sell/donate.
     if item.get("hazards") or any(k in text for k in HAZARD_KEYWORDS):
@@ -110,10 +112,20 @@ def route_item(item: dict, answers: dict | None = None) -> dict:
 
 
 def route_all(items: list[dict], answers: dict | None = None) -> list[dict]:
+    from .validate import confidence_label
+
     out = []
     for item in items:
         r = route_item(item, answers)
-        out.append({**item, **r})
+        confidence = float(item.get("confidence") or 0)
+        out.append({
+            **item, **r,
+            "confidence_label": item.get("confidence_label")
+            or confidence_label(confidence),
+            # Hazardous is sticky: verification answers may escalate a
+            # route, never downgrade a hazardous item to sell/donate.
+            "overridable": r["route"] != "hazardous",
+        })
     return out
 
 

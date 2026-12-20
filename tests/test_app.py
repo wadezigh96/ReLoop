@@ -25,8 +25,8 @@ def test_analyze_payload_uses_mocked_nemotron():
                        "suggested_route": "hazardous",
                        "verification_question": None}]}
     import base64
-    with patch.object(app, "analyze_photo", return_value=fake):
-        d = app.analyze_payload(base64.b64encode(b"fakejpg").decode(),
+    with patch.object(app, "analyze_photo_bytes", return_value=fake):
+        d = app.analyze_payload(base64.b64encode(b"\xff\xd8\xfffakejpg").decode(),
                                 "image/jpeg")
     routes = {i["name"]: i["route"] for i in d["items"]}
     assert routes["electric fan"] == "repair"

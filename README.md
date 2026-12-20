@@ -52,10 +52,20 @@ python3 app.py
 
 Create a key at tokenfactory.nebius.com → API keys → Create API key.
 
+## Use it from your AI agent (MCP)
+
+ReLoop is also a stdio **MCP server** for Claude (Desktop/Code),
+Grok, Codex, and Muse: `analyze_pile_photo`, `route_items`,
+`draft_listing`, `deposit_card`. Setup per client: [docs/MCP.md](docs/MCP.md).
+
+```bash
+python3 mcp_server.py   # stdio; NEBIUS_API_KEY in env for live mode
+```
+
 ## Test
 
 ```bash
-python3 -m pytest tests/ -q    # routing rules + app API (mocked model)
+python3 -m pytest tests/ -q    # 28 tests: routing, MCP, client, app
 python3 run_test.py            # 10 photos -> results/*.json (needs key)
 python3 score.py               # recall vs fixtures/ground_truth.json
 ```
@@ -63,6 +73,10 @@ python3 score.py               # recall vs fixtures/ground_truth.json
 ## Layout
 
 - `app.py` — web server + JSON API (`/api/analyze`, `/api/reroute`, `/api/demo`)
+- `mcp_server.py` — stdio MCP server ([docs/MCP.md](docs/MCP.md))
+- `reloop/validate.py` — input caps, image magic-byte checks
+- `reloop/outputs.py` — listing drafts + waste-bank deposit cards
+- `AUDIT.md` — enforced safeguards and honest limits
 - `static/index.html` — mobile-first UI, English
 - `reloop/prompt.py` — vision prompt + strict JSON schema
 - `reloop/client.py` — Token Factory client, key from environment only

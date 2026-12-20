@@ -7,15 +7,15 @@ labelled demo mode with a recorded real Nemotron result.
 """
 from __future__ import annotations
 
-import base64
 import json
 import os
-import tempfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from reloop.client import analyze_photo
+from reloop.client import analyze_photo_bytes, has_credentials
 from reloop.routing import route_all, summarize
+from reloop.validate import (ValidationError, decode_base64_photo,
+                             validate_answers, validate_items)
 
 ROOT = Path(__file__).parent
 DEMO_RESULT = ROOT / "fixtures" / "demo_result.json"
@@ -24,26 +24,19 @@ MAX_BODY = 12 * 1024 * 1024  # 12 MB upload cap
 
 
 def has_key() -> bool:
-    return bool(os.environ.get("NEBIUS_API_KEY"))
+    return has_credentials()
 
 
 def demo_payload() -> dict:
     data = json.loads(DEMO_RESULT.read_text())
-    items = route_all(data["items"])
+    items = route_all(validate_items(data["items"]))
     return {"mode": "demo", "model": data.get("model", "recorded"),
             "items": items, "summary": summarize(items)}
 
 
-def analyze_payload(image_b64: str, mime: str) -> dict:
-    raw = base64.b64decode(image_b64)
-    suffix = ".png" if "png" in mime else ".jpg"
-    with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as f:
-        f.write(raw)
-        path = f.name
-    try:
-        result = analyze_photo(path)
-    finally:
-        os.unlink(path)
+def analyze_payload(image_b64: str, mime: str = "image/jpeg") -> dict:
+    raw, _mime = decode_base64_photo(image_b64)
+    result = analyze_photo_bytes(raw)
     items = route_all(result["items"])
     return {"mode": "live", "model": result["model"], "usage": result["usage"],
             "items": items, "summary": summarize(items)}
@@ -91,7 +84,11 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:  # surface provider error, never the key
                 return self._send(502, {"error": str(e)[:300]})
         if self.path == "/api/reroute":
-            items = route_all(body.get("items", []), body.get("answers", {}))
+            try:
+                items = route_all(validate_items(body.get("items", [])),
+                                  validate_answers(body.get("answers", {})))
+            except ValidationError as e:
+                return self._send(400, {"error": str(e)})
             return self._send(200, {"items": items,
                                     "summary": summarize(items)})
         return self._send(404, {"error": "not found"})
