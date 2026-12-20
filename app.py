@@ -62,7 +62,11 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/api/demo":
             self._send(200, demo_payload())
         elif self.path == "/demo-photo.jpg":
-            self._send(200, DEMO_PHOTO.read_bytes(), "image/jpeg")
+            if DEMO_PHOTO.exists():
+                self._send(200, DEMO_PHOTO.read_bytes(), "image/jpeg")
+            else:  # binary fixtures may not be in every checkout
+                self._send(404, {"error": "demo photo not in this checkout; "
+                                          "recorded result still works"})
         else:
             self._send(404, {"error": "not found"})
 

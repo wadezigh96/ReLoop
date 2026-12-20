@@ -37,6 +37,7 @@ section.out{background:var(--card);border:1px solid var(--line);border-radius:16
 input[type=number]{width:90px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit}
 footer{color:var(--mut);font-size:13px;margin-top:28px}
 </style></head><body><div class="wrap">
+<div class="row" style="justify-content:flex-end;margin:0 0 8px"><button class="ghost" id="langBtn" type="button" aria-label="Switch language / Ganti bahasa">Bahasa Indonesia</button></div>
 <div class="eyebrow">Nebius Token Factory · NVIDIA Nemotron 3.5 Super VL</div>
 <h1>ReLoop</h1>
 <p class="sub"><b>One photo, five second lives.</b> Photograph a pile of unused or broken things. ReLoop identifies every item and routes it: repair, sell, donate, recycle, or hazardous handling.</p>
@@ -50,11 +51,12 @@ footer{color:var(--mut);font-size:13px;margin-top:28px}
     <button class="ghost" id="demoBtn" type="button">Try the demo photo</button>
   </div>
   <input id="file" type="file" accept="image/*" capture="environment" hidden>
-  <img id="preview" alt="" hidden>
+  <img id="preview" alt="Your pile photo preview" hidden>
   <div class="row"><button id="analyze" type="button" disabled>Analyze pile</button></div>
-  <div class="note" id="status"></div>
+  <div class="note" id="status" role="status" aria-live="polite"></div>
 </div>
-<div class="banner" id="banner"></div>
+<div class="banner" id="banner" role="status"></div>
+<section class="out" id="traceBox" hidden aria-label="How Nemotron decided"><h2 style="margin-top:0" data-i18n="trace">How Nemotron decided</h2><div id="trace" class="note" style="font-size:14px"></div></section>
 <div id="summary" class="routes"></div>
 <div class="grid" id="cards"></div>
 
@@ -74,6 +76,18 @@ footer{color:var(--mut);font-size:13px;margin-top:28px}
   <div id="kgRows"></div>
   <p style="font-size:20px"><b id="kgTotal">0 kg</b> kept out of landfill</p>
 </section>
+<section class="out" aria-label="Your impact on this device"><h2 style="margin-top:0" data-i18n="impact">Your impact (this device only)</h2>
+<p class="note" data-i18n="impactNote">Counted locally in your browser. Nothing is uploaded. Kilograms only count what you weighed yourself.</p>
+<p style="font-size:18px" id="impactStats">—</p>
+<div class="row" style="justify-content:flex-start"><button class="ghost" type="button" onclick="downloadCards()" data-i18n="download">Download cards (.txt)</button>
+<button class="ghost" type="button" onclick="window.print()" data-i18n="print">Print / save PDF</button>
+<button class="ghost" type="button" onclick="resetImpact()" data-i18n="reset">Reset impact</button></div></section>
+<section class="out" aria-label="How it works"><h2 style="margin-top:0" data-i18n="how">How it works</h2>
+<ol style="line-height:1.6"><li data-i18n="how1">Photograph one pile of unused or broken things.</li>
+<li data-i18n="how2">NVIDIA Nemotron 3.5 Super VL on Nebius Token Factory identifies each item, its visible condition and material.</li>
+<li data-i18n="how3">A quick check question can change the route — a fan that still works is sold, not repaired.</li>
+<li data-i18n="how4">Transparent app rules route every item. Hazardous items always go to official facilities.</li>
+<li data-i18n="how5">You get action cards: listing draft, waste-bank deposit card, and kilograms you weighed yourself.</li></ol></section>
 <footer>Vision: NVIDIA Nemotron 3.5 Super VL via Nebius Token Factory. Routes are decided by transparent app rules — hazardous items always go to official facilities, never sell/donate. ReLoop evaluates only; it never moves money.</footer>
 </div>
 <script>
@@ -99,7 +113,12 @@ $('analyze').onclick=async()=>{$('analyze').disabled=true;$('status').textConten
 function show(d,isDemo){items=d.items;answers={};
  $('banner').style.display=isDemo?'block':'none';
  $('banner').textContent=isDemo?'Demo mode: recorded real Nemotron result (no API key on this server). Upload still works once a key is set.':'';
- $('status').textContent=items.length+' items found · model: '+d.model;render()}
+ $('status').textContent=items.length+' items found · model: '+d.model;
+ const v=impact();v.piles++;v.items+=items.length;items.forEach(i=>v.routes[i.route]=(v.routes[i.route]||0)+1);saveImpact(v);
+ $('traceBox').hidden=false;
+ $('trace').innerHTML='Model: <b>'+d.model+'</b> via Nebius Token Factory · '+items.length+' items · '+
+  items.filter(i=>i.verification_question).length+' verification questions · hazardous locked to official facilities · weight/price never guessed from the photo.';
+ render()}
 async function reroute(){const d=await(await fetch('/api/reroute',{method:'POST',
  headers:{'Content-Type':'application/json'},body:JSON.stringify({items,answers})})).json();
  items=d.items;render()}
@@ -128,6 +147,23 @@ function render(){const counts={};items.forEach(i=>counts[i.route]=(counts[i.rou
   `<p><span class="dot" style="background:${ROUTES[r]}"></span>${LABEL[r]} (${counts[r]} items)
    <input type="number" min="0" step="0.1" value="0" oninput="kg()"> kg</p>`).join('');kg()}
 function kg(){let t=0;document.querySelectorAll('#kgRows input').forEach(i=>t+=parseFloat(i.value)||0);
- $('kgTotal').textContent=t.toFixed(1)+' kg'}
+ $('kgTotal').textContent=t.toFixed(1)+' kg';
+ const prev=parseFloat(document.body.dataset.kgCounted||'0');const v=impact();
+ v.kg=Math.max(0,(v.kg||0)-prev+t);document.body.dataset.kgCounted=t;saveImpact(v)}
 function copyText(id){navigator.clipboard.writeText($(id).value)}
+const I18N={id:{trace:'Cara Nemotron memutuskan',impact:'Dampakmu (di perangkat ini saja)',impactNote:'Dihitung lokal di browser. Tidak ada yang diunggah. Kilogram hanya dari yang kamu timbang sendiri.',download:'Unduh kartu (.txt)',print:'Cetak / simpan PDF',reset:'Reset dampak',how:'Cara kerja',how1:'Foto satu tumpukan barang tak terpakai atau rusak.',how2:'NVIDIA Nemotron 3.5 Super VL di Nebius Token Factory mengenali tiap barang, kondisi dan bahannya.',how3:'Pertanyaan cek singkat bisa mengubah rute — kipas yang masih menyala dijual, bukan diperbaiki.',how4:'Aturan aplikasi yang transparan merutekan tiap barang. Barang berbahaya selalu ke fasilitas resmi.',how5:'Kamu dapat kartu aksi: draf listing, kartu setor bank sampah, dan kilogram hasil timbanganmu sendiri.'}};
+let lang='en';
+$('langBtn').onclick=()=>{lang=lang==='en'?'id':'en';document.documentElement.lang=lang;
+ $('langBtn').textContent=lang==='en'?'Bahasa Indonesia':'English';
+ document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;
+  if(lang==='id'&&I18N.id[k]){el.dataset.en=el.dataset.en||el.textContent;el.textContent=I18N.id[k]}
+  else if(el.dataset.en)el.textContent=el.dataset.en});renderImpact()};
+function impact(){try{return JSON.parse(localStorage.getItem('reloop-impact')||'{"piles":0,"items":0,"kg":0,"routes":{}}')}catch(e){return{piles:0,items:0,kg:0,routes:{}}}}
+function saveImpact(v){localStorage.setItem('reloop-impact',JSON.stringify(v));renderImpact()}
+function renderImpact(){const v=impact();const r=Object.entries(v.routes).map(([k,n])=>k+': '+n).join(' · ');
+ $('impactStats').textContent=v.piles+' piles · '+v.items+' items · '+Number(v.kg).toFixed(1)+' kg'+(r?' — '+r:'')}
+function resetImpact(){localStorage.removeItem('reloop-impact');renderImpact()}
+function downloadCards(){const t=['RELOOP ACTION CARDS','',...items.map(i=>`[${i.route.toUpperCase()}] ${i.name} (${i.condition}, ${i.material}) — ${i.reason}`),'',$('listing').value,'',$('deposit').value].join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='reloop-cards.txt';a.click()}
+renderImpact();
 </script></body></html>

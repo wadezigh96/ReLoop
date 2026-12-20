@@ -98,3 +98,11 @@ python3 score.py               # recall vs fixtures/ground_truth.json
 
 Apache-2.0. Test photos keep their own licenses
 (`fixtures/photos/SOURCES.md`).
+## Strengthened for judging (21 Dec 2026)
+- Textile-aware vision prompt: garments split by type/colour, wear
+  verification question ("torn, stained, or still wearable?").
+- Bahasa Indonesia toggle, accessibility labels, live-region status.
+- Local impact log (piles / items / weighed kg) in the browser only,
+  plus downloadable/printable action cards.
+- "How Nemotron decided" trace panel so judges see the model's role.
+- Docs: [video storyboard](docs/VIDEO.md) · [real-user pilot](docs/PILOT.md) · [deploy guide](docs/DEPLOY.md) · [MCP](docs/MCP.md)

@@ -1,0 +1,54 @@
+{
+  "photo": "04-pile-clothes.jpg",
+  "usage": {
+    "completion_tokens": 1240,
+    "prompt_tokens": 1614,
+    "total_tokens": 2854,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 1076,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 0,
+      "created_cache_tokens": 0,
+      "multimodal_tokens": {
+        "image": 1202
+      }
+    }
+  },
+  "items": [
+    {
+      "id": "item-1",
+      "name": "plaid blanket or duvet cover",
+      "condition": "worn",
+      "material": "cotton",
+      "confidence": 0.7,
+      "confidence_label": "Probably",
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Is it torn, stained, or still wearable?",
+      "route": "donate",
+      "reason": "Usable by someone else \u2014 donate.",
+      "needs_verification": true,
+      "overridable": true
+    },
+    {
+      "id": "item-2",
+      "name": "dark clothing or fabric bundle",
+      "condition": "worn",
+      "material": "unknown",
+      "confidence": 0.6,
+      "confidence_label": "Probably",
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Is it torn, stained, or still wearable?",
+      "route": "donate",
+      "reason": "Usable by someone else \u2014 donate.",
+      "needs_verification": true,
+      "overridable": true
+    }
+  ]
+}

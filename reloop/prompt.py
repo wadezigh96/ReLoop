@@ -13,6 +13,16 @@ Rules:
   canister, sharp broken glass...). Empty list if none.
 - confidence: 0.0-1.0, honest. Crowded piles lower confidence.
 - suggested_route is a hint only; the app decides with its own rules.
+- TEXTILES: piles of clothes are the most common pile. Do not collapse
+  clothing into one generic "fabric bundle". Split visible garments by
+  type and colour when you can (e.g. "blue denim jeans", "white t-shirt",
+  "red dress", "pair of socks", "bed sheet", "towel"); if garments truly
+  cannot be separated, name the dominant visible types in one item and
+  lower confidence. For each textile item set material to the visible
+  fabric guess (cotton / denim / synthetic / wool / unknown) and ask a
+  verification_question about wear: "Is it torn, stained, or still
+  wearable?" — wearable routes to sell/donate, torn/stained to textile
+  recycling. Never claim a brand or size you cannot read.
 - verification_question: one short question whose answer changes the route
   (e.g. "Does the fan still turn on?"), or null.
 - Answer in English. Output JSON only, matching the schema."""

@@ -1,0 +1,159 @@
+{
+  "photo": "02-garage-sale.jpg",
+  "usage": {
+    "completion_tokens": 2334,
+    "prompt_tokens": 2574,
+    "total_tokens": 4908,
+    "completion_tokens_details": {
+      "accepted_prediction_tokens": null,
+      "audio_tokens": null,
+      "reasoning_tokens": 1715,
+      "rejected_prediction_tokens": null
+    },
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 0,
+      "created_cache_tokens": 0,
+      "multimodal_tokens": {
+        "image": 2162
+      }
+    }
+  },
+  "items": [
+    {
+      "id": "item-1",
+      "name": "Antique wooden steamer trunk",
+      "condition": "worn",
+      "material": "wood",
+      "confidence": 0.95,
+      "confidence_label": "Likely",
+      "hazards": [],
+      "suggested_route": "sell",
+      "verification_question": null,
+      "route": "donate",
+      "reason": "No damage seen \u2014 pass it on.",
+      "needs_verification": true,
+      "overridable": true
+    },
+    {
+      "id": "item-2",
+      "name": "White spiral-bound notebook",
+      "condition": "good",
+      "material": "paper",
+      "confidence": 0.95,
+      "confidence_label": "Likely",
+      "hazards": [],
+      "suggested_route": "sell",
+      "verification_question": null,
+      "route": "donate",
+      "reason": "Usable by someone else \u2014 donate.",
+      "needs_verification": false,
+      "overridable": true
+    },
+    {
+      "id": "item-3",
+      "name": "Red hardcover book",
+      "condition": "good",
+      "material": "paper",
+      "confidence": 0.95,
+      "confidence_label": "Likely",
+      "hazards": [],
+      "suggested_route": "sell",
+      "verification_question": null,
+      "route": "donate",
+      "reason": "Usable by someone else \u2014 donate.",
+      "needs_verification": false,
+      "overridable": true
+    },
+    {
+      "id": "item-4",
+      "name": "White dress form mannequin torso",
+      "condition": "good",
+      "material": "fabric",
+      "confidence": 0.95,
+      "confidence_label": "Likely",
+      "hazards": [],
+      "suggested_route": "sell",
+      "verification_question": null,
+      "route": "donate",
+      "reason": "No damage seen \u2014 pass it on.",
+      "needs_verification": true,
+      "overridable": true
+    },
+    {
+      "id": "item-5",
+      "name": "Green upholstered stool",
+      "condition": "good",
+      "material": "fabric",
+      "confidence": 0.95,
+      "confidence_label": "Likely",
+      "hazards": [],
+      "suggested_route": "sell",
+      "verification_question": null,
+      "route": "donate",
+      "reason": "No damage seen \u2014 pass it on.",
+      "needs_verification": true,
+      "overridable": true
+    },
+    {
+      "id": "item-6",
+      "name": "White plastic cooler or storage box",
+      "condition": "good",
+      "material": "plastic",
+      "confidence": 0.7,
+      "confidence_label": "Probably",
+      "hazards": [],
+      "suggested_route": "sell",
+      "verification_question": null,
+      "route": "donate",
+      "reason": "No damage seen \u2014 pass it on.",
+      "needs_verification": true,
+      "overridable": true
+    },
+    {
+      "id": "item-7",
+      "name": "White wooden cabinet",
+      "condition": "good",
+      "material": "wood",
+      "confidence": 0.9,
+      "confidence_label": "Likely",
+      "hazards": [],
+      "suggested_route": "sell",
+      "verification_question": null,
+      "route": "donate",
+      "reason": "No damage seen \u2014 pass it on.",
+      "needs_verification": true,
+      "overridable": true
+    },
+    {
+      "id": "item-8",
+      "name": "Framed picture or mirror",
+      "condition": "good",
+      "material": "wood",
+      "confidence": 0.8,
+      "confidence_label": "Likely",
+      "hazards": [],
+      "suggested_route": "sell",
+      "verification_question": null,
+      "route": "donate",
+      "reason": "No damage seen \u2014 pass it on.",
+      "needs_verification": true,
+      "overridable": true
+    },
+    {
+      "id": "item-9",
+      "name": "Rack of mixed clothing",
+      "condition": "unknown",
+      "material": "unknown",
+      "confidence": 0.6,
+      "confidence_label": "Probably",
+      "hazards": [],
+      "suggested_route": "donate",
+      "verification_question": "Are the garments torn, stained, or still wearable?",
+      "route": "donate",
+      "reason": "Usable by someone else \u2014 donate.",
+      "needs_verification": true,
+      "overridable": true
+    }
+  ]
+}
