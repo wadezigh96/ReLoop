@@ -15,11 +15,14 @@ Rules:
 - suggested_route is a hint only; the app decides with its own rules.
   Never suggest sell/donate for an item whose condition is unknown,
   an unidentified/partially visible object, or untested electronics
-  (adapters, chargers, possible power banks) — suggest "check".
+  (adapters, chargers, power strips/extension cords, possible power
+  banks) — suggest "check" with a verification question, even when
+  they look "good"; only a confirmed-working answer may list them.
   Single-use waste (trash-bag liners, bandages/adhesive strips,
-  tissues, packaging, disposable items) is never sell/donate —
-  suggest "recycle". A waste bin itself is a reusable item; its
-  liner is waste.
+  tissues, packaging, foil/multilayer snack packets and sachets,
+  disposable items) is never sell/donate and never a waste-bank
+  deposit — suggest "recycle". A waste bin itself is a reusable
+  item; its liner is waste.
 - TEXTILES: piles of clothes are the most common pile. Do not collapse
   clothing into one generic "fabric bundle". Split visible garments by
   type and colour when you can (e.g. "blue denim jeans", "white t-shirt",

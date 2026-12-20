@@ -13,10 +13,13 @@ item to one of five second lives:
 
 When a photo cannot decide, ReLoop asks one verification question
 ("Does the fan still turn on?") and the answer changes the route.
-Unknown/unverified items and untested electronics (adapters, possible
-power banks) route to **Check first** — never straight to a listing.
-Single-use waste (trash-bag liners, bandages, tissues, packaging) is
-never listed and never put on a waste-bank deposit card. A listing is
+Unknown/unverified items and untested electronics (adapters, power
+strips, possible power banks) route to **Check first** — never
+straight to a listing, even when they look "good" and a verification
+question is still unanswered.
+Single-use waste (trash-bag liners, bandages, tissues, packaging,
+foil/multilayer snack packets and sachets) is never listed and never
+put on a waste-bank deposit card. A listing is
 drafted only for clearly usable items: good visible condition, or
 confirmed usable by the owner.
 Outputs: an action card per item, a sell/donate listing draft, a
@@ -71,7 +74,7 @@ python3 mcp_server.py   # stdio; NEBIUS_API_KEY in env for live mode
 ## Test
 
 ```bash
-python3 -m pytest tests/ -q    # 28 tests: routing, MCP, client, app
+python3 -m pytest tests/ -q    # 43 tests: routing, MCP, client, app
 python3 run_test.py            # 10 photos -> results/*.json (needs key)
 python3 score.py               # recall vs fixtures/ground_truth.json
 ```

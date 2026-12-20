@@ -60,7 +60,8 @@ def draft_listing(raw_item: dict, route: str | None = None,
 def deposit_card(raw_items: list, weights_kg: dict | None = None) -> dict:
     """Waste-bank deposit card for deposit-eligible recycle items.
 
-    Single-use waste (bandages, tissues, trash-bag liners) routes to
+    Single-use waste (bandages, tissues, trash-bag liners,
+    foil/multilayer snack packets and sachets) routes to
     recycle/trash honestly but is never a waste-bank deposit.
     weights_kg maps item id or name -> kilograms the USER weighed.
     Weight is never guessed from a photo; unweighed items are listed

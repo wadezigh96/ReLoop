@@ -118,6 +118,37 @@ def test_deposit_card_excludes_single_use_waste():
     assert card["total_kg"] == 1.0 and len(card["skipped"]) == 2
 
 
+def test_deposit_card_excludes_foil_snack_packets():
+    # Live retest 21 Dec 2026: Indocafe foil packets were deposit rows.
+    card = deposit_card([
+        {"name": "Gold Foil Snack Packet (Indocafe)", "condition": "worn",
+         "material": "foil", "confidence": 0.85, "hazards": []},
+        {"name": "Pink And Gold Foil Snack Packet", "condition": "worn",
+         "material": "foil", "confidence": 0.8, "hazards": []},
+        CARDBOARD], {"cardboard boxes": 1.0})
+    assert [r["name"] for r in card["rows"]] == ["cardboard boxes"]
+    assert "Indocafe" not in card["card"]
+    assert len(card["skipped"]) == 2
+
+
+def test_draft_listing_refuses_unanswered_power_strip():
+    strip = {"name": "White Power Strip With Multiple Outlets",
+             "condition": "good", "material": "plastic",
+             "confidence": 0.9, "hazards": [],
+             "verification_question":
+                 "Do all outlets on the power strip still work?"}
+    try:
+        draft_listing(strip, "donate")
+        assert False, "expected refusal for unanswered power strip"
+    except ValidationError:
+        pass
+    draft = draft_listing(
+        strip, "donate",
+        {"white power strip with multiple outlets":
+         {"still_works": True}})
+    assert "White Power Strip" in draft["body"]
+
+
 def test_deposit_card_user_weights_only():
     card = deposit_card([CARDBOARD, FAN], {"cardboard boxes": 2.5})
     assert card["total_kg"] == 2.5

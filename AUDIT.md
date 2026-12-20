@@ -1,7 +1,7 @@
 # ReLoop audit — honest limits
 
 Last reviewed 21 Dec 2026, alongside the MCP server addition.
-37 automated tests (`tests/`), CI on every push
+43 automated tests (`tests/`), CI on every push
 (`.github/workflows/ci.yml`). No third-party security audit.
 
 ## What is enforced in code
@@ -12,14 +12,18 @@ Last reviewed 21 Dec 2026, alongside the MCP server addition.
   or clear a hazard. `route_items` marks hazardous items
   `overridable: false`. Covered by tests.
 - **Listing gate.** Listing drafts refuse hazardous items, single-use
-  waste (trash-bag liners, bandages, tissues, packaging), and
+  waste (trash-bag liners, bandages, tissues, packaging,
+  foil/multilayer snack packets and sachets), and
   unknown/unverified items (`reloop/outputs.py`). Unknown condition,
   low confidence, uncertain identity, worn textiles, and untested
-  electronics route to `check` with a verification question; only
-  good-condition or owner-confirmed items are `listing_eligible`.
+  electronics — including power strips/extension cords that look
+  "good" with a verification question still unanswered — route to
+  `check` with a verification question; only good-condition or
+  owner-confirmed items are `listing_eligible`.
   Single-use waste is also excluded from waste-bank deposit cards
-  (`deposit_eligible: false`). Regression-tested against a real live
-  pile that produced junk listings on 21 Dec 2026.
+  (`deposit_eligible: false`); multilayer foil is not a waste-bank
+  deposit. Regression-tested against real live piles that produced
+  junk listings / deposit rows on 21 Dec 2026.
 - **Input caps.** Photos ≤ 8 MB decoded, checked by magic bytes, not
   file name; ≤ 50 items; strings capped at 200 chars with control
   characters stripped; confidence clamped to 0–1; weights 0–1000 kg.

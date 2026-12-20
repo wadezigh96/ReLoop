@@ -136,3 +136,69 @@ def test_summary_counts_all_routes():
                         item("cardboard", "worn", "cardboard")])
     s = summarize(routed)
     assert s["hazardous"] == 1 and s["donate"] == 1 and s["recycle"] == 1
+
+
+# --- Regression: live retest screenshot (21 Dec 2026) ---
+# Foil snack packets landed on the waste-bank deposit card, and a
+# good-looking power strip was DONATE/listed while its verification
+# question was still unanswered.
+def test_foil_snack_packets_never_deposit_or_listing():
+    for name, material in (
+            ("Gold Foil Snack Packet (Indocafe)", "foil"),
+            ("Pink And Gold Foil Snack Packet", "foil"),
+            ("coffee sachet", "multilayer foil"),
+            ("shiny pouch", "metallized film")):
+        r = route_item(item(name, "worn", material))
+        assert r["route"] == "recycle", name
+        assert not r["listing_eligible"], name
+        assert not r["deposit_eligible"], name
+        # Even a "still usable" answer cannot make it a deposit.
+        confirmed = route_item(
+            item(name, "worn", material),
+            {name.lower(): {"still_works": True}})
+        assert confirmed["route"] == "recycle", name
+        assert not confirmed["deposit_eligible"], name
+    routed = route_all([item("Gold Foil Snack Packet (Indocafe)",
+                             "worn", "foil")])
+    assert routed[0]["overridable"] is False
+
+
+def test_worn_deposit_only_for_waste_bank_material():
+    paper = route_item(item("old magazines", "worn", "paper"))
+    assert paper["route"] == "recycle" and paper["deposit_eligible"]
+    ceramic = route_item(item("chipped ceramic mug", "worn", "ceramic"))
+    assert ceramic["route"] == "recycle"
+    assert not ceramic["deposit_eligible"]
+
+
+def test_power_strip_unanswered_is_check_not_donate():
+    strip = item("White Power Strip With Multiple Outlets",
+                 "good", "plastic")
+    strip["verification_question"] = \
+        "Do all outlets on the power strip still work?"
+    r = route_item(strip)
+    assert r["route"] == "check" and r["needs_verification"]
+    assert not r["listing_eligible"] and not r["deposit_eligible"]
+    assert r["verification_question"] == strip["verification_question"]
+    # Only a Yes answer may list it; No is e-waste, never a listing.
+    key = strip["name"].lower()
+    ok = route_item(strip, {key: {"still_works": True}})
+    assert ok["route"] == "donate" and ok["listing_eligible"]
+    dead = route_item(strip, {key: {"still_works": False}})
+    assert dead["route"] == "hazardous" and not dead["listing_eligible"]
+    # Answered items carry no pending question in route_all output.
+    routed = route_all([strip], {key: {"still_works": True}})
+    assert routed[0]["route"] == "donate"
+    assert routed[0]["verification_question"] is None
+
+
+def test_electrical_accessories_and_pending_question_check_first():
+    for name in ("extension cord", "surge protector",
+                 "white power board"):
+        r = route_item(item(name, "good", "plastic"))
+        assert r["route"] == "check" and not r["listing_eligible"], name
+    # Electrical by its pending question alone: still check first.
+    odd = item("white strip on the floor", "good", "plastic")
+    odd["verification_question"] = "Do all outlets still work safely?"
+    r = route_item(odd)
+    assert r["route"] == "check" and not r["listing_eligible"]
