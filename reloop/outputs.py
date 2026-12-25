@@ -65,7 +65,9 @@ def deposit_card(raw_items: list, weights_kg: dict | None = None) -> dict:
     recycle/trash honestly but is never a waste-bank deposit.
     weights_kg maps item id or name -> kilograms the USER weighed.
     Weight is never guessed from a photo; unweighed items are listed
-    without a weight and excluded from the total.
+    without a weight and excluded from the total. No waste-bank
+    points or money value is estimated — rates differ per bank, so
+    the card reports weighed kilograms only.
     """
     from .validate import validate_items
 
@@ -74,12 +76,23 @@ def deposit_card(raw_items: list, weights_kg: dict | None = None) -> dict:
     if not isinstance(weights, dict):
         raise ValidationError("weights_kg must be an object")
     rows, total, skipped = [], 0.0, []
+    name_weight_used: set = set()
     for item in items:
         decided = route_item(item)
         if decided["route"] != "recycle" or not decided["deposit_eligible"]:
             skipped.append({"name": item["name"], "route": decided["route"]})
             continue
-        weight = weights.get(item["id"], weights.get(item["name"]))
+        if item["id"] in weights:
+            weight = weights[item["id"]]
+        elif item["name"] in weights \
+                and item["name"] not in name_weight_used:
+            # A name-keyed weight is one weighing; applying it to every
+            # same-named row would double-count the same kilograms.
+            # Weigh same-named items separately by id instead.
+            weight = weights[item["name"]]
+            name_weight_used.add(item["name"])
+        else:
+            weight = None
         weight = validate_weight_kg(weight) if weight is not None else None
         if weight is not None:
             total += weight

@@ -12,7 +12,7 @@ import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from reloop.client import analyze_photo_bytes, has_credentials
+from reloop.client import ProviderError, analyze_photo_bytes, has_credentials
 from reloop.demo_photo import DEMO_PHOTO_BYTES
 from reloop.routing import route_all, summarize
 from reloop.validate import (ValidationError, decode_base64_photo,
@@ -53,6 +53,13 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        try:
+            self._get()
+        except Exception:  # never drop the connection on one request
+            self._send(500, {"error": "Something went wrong on the "
+                                      "server. Please retry."})
+
+    def _get(self):
         if self.path in ("/", "/index.html"):
             self._send(200, (ROOT / "static" / "index.html").read_bytes(),
                        "text/html; charset=utf-8")
@@ -71,22 +78,46 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, {"error": "not found"})
 
     def do_POST(self):
-        length = int(self.headers.get("Content-Length") or 0)
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            return self._send(400, {"error": "invalid Content-Length"})
+        if length < 0:
+            return self._send(400, {"error": "invalid Content-Length"})
         if length > MAX_BODY:
             return self._send(413, {"error": "photo too large (max 12 MB)"})
         try:
             body = json.loads(self.rfile.read(length) or b"{}")
         except json.JSONDecodeError:
             return self._send(400, {"error": "invalid JSON"})
+        if not isinstance(body, dict):
+            return self._send(400, {"error": "request body must be "
+                                              "a JSON object"})
         if self.path == "/api/analyze":
             if not has_key() and not os.environ.get("RELOOP_CONNECTOR"):
                 return self._send(200, {**demo_payload(),
                     "note": "No NEBIUS_API_KEY set — showing recorded demo."})
+            if not body.get("image_b64"):
+                return self._send(400, {"error": "Please take or upload "
+                                                  "a photo first."})
             try:
                 return self._send(200, analyze_payload(
                     body["image_b64"], body.get("mime", "image/jpeg")))
-            except Exception as e:  # surface provider error, never the key
-                return self._send(502, {"error": str(e)[:300]})
+            except ValidationError as e:  # bad photo from the user
+                return self._send(400, {"error": str(e)})
+            except ProviderError as e:
+                # Honest failure, no fabricated items, no raw provider
+                # body and never the key. The UI offers demo / retry.
+                return self._send(502, {
+                    "error": str(e),
+                    "code": "analysis_unavailable",
+                    "provider_status": e.status})
+            except Exception:  # never leak internals to the phone
+                return self._send(500, {
+                    "error": "Live analysis is unavailable right now. "
+                             "Try the demo photo, or retry in a few "
+                             "minutes.",
+                    "code": "analysis_unavailable"})
         if self.path == "/api/reroute":
             try:
                 items = route_all(validate_items(body.get("items", [])),

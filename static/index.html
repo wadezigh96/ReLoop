@@ -20,7 +20,9 @@ h1 .loop{color:var(--lime)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .drop{background:var(--card);border:2px dashed #2A6B5E;border-radius:18px;padding:22px;text-align:center}
 .drop img{max-width:100%;border-radius:12px;margin-top:12px}
-button{font:inherit;font-weight:800;border:2px solid var(--lime);background:var(--lime);color:var(--deep);border-radius:12px;padding:12px 18px;cursor:pointer}
+button{font:inherit;font-weight:800;border:2px solid var(--lime);background:var(--lime);color:var(--deep);border-radius:12px;padding:12px 18px;cursor:pointer;min-height:48px}
+@media(max-width:480px){h1{font-size:38px}.sub{font-size:16px}.drop{padding:16px 12px}.row button{flex:1 1 auto}}
+#status{font-size:14px;min-height:20px}
 button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 button:disabled{opacity:.5}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
@@ -48,6 +50,7 @@ footer{color:var(--mut);font-size:13px;margin-top:28px}
 <h1>Re<span class="loop">Loop</span></h1></div></div>
 <p class="sub"><b>One photo, five second lives.</b> Photograph a pile of unused or broken things. ReLoop identifies every item and routes it: repair, sell, donate, recycle, or hazardous handling.</p>
 <div class="routes" id="routePills"></div>
+<p class="note" style="margin-top:0">Not sure from the photo? ReLoop says <b>Check first</b> and asks one question — nothing is listed for sale/donation until you confirm it.</p>
 
 <div class="drop">
   <div style="font-weight:800;font-size:18px">Photograph your pile</div>
@@ -103,43 +106,55 @@ let items=[],answers={},imageB64=null,mime='image/jpeg';
 document.getElementById('routePills').innerHTML=Object.keys(ROUTES).filter(r=>r!=='check').map(r=>
  `<span class="pill"><span class="dot" style="background:${ROUTES[r]}"></span>${LABEL[r]}</span>`).join('');
 const $=id=>document.getElementById(id);
+// Model output is untrusted text: never inject it as raw HTML.
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const UNAVAILABLE='Live analysis is unavailable right now. Try the demo photo, or retry in a few minutes.';
+async function fetchJson(url,opts){let r;try{r=await fetch(url,opts)}catch(e){throw new Error(UNAVAILABLE)}
+ let d=null;try{d=await r.json()}catch(e){/* waking host / HTML error page */}
+ if(!r.ok||!d)throw new Error((d&&d.error)||UNAVAILABLE);return d}
 $('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
  mime=f.type||'image/jpeg';const r=new FileReader();
  r.onload=()=>{imageB64=r.result.split(',')[1];$('preview').src=r.result;$('preview').hidden=false;$('analyze').disabled=false;$('status').textContent='Ready.'};
  r.readAsDataURL(f)});
-$('demoBtn').onclick=async()=>{$('status').textContent='Loading recorded demo…';
- const d=await(await fetch('/api/demo')).json();
- $('preview').src='/demo-photo.jpg';$('preview').hidden=false;show(d,true)};
-$('analyze').onclick=async()=>{$('analyze').disabled=true;$('status').textContent='Nemotron is looking at your pile…';
- try{const d=await(await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({image_b64:imageB64,mime})})).json();
-  if(d.error)throw new Error(d.error);show(d,d.mode==='demo');}
- catch(e){$('status').textContent='Analysis failed: '+e.message}
- $('analyze').disabled=false};
+$('demoBtn').onclick=async()=>{$('demoBtn').disabled=true;
+ $('status').textContent='Loading recorded demo… (first load can take up to a minute while the free demo wakes up)';
+ try{const d=await fetchJson('/api/demo');
+  $('preview').src='/demo-photo.jpg';$('preview').hidden=false;show(d,true)}
+ catch(e){$('status').textContent='Demo could not load. Check your connection and tap “Try the demo photo” again.'}
+ $('demoBtn').disabled=false};
+$('analyze').onclick=async()=>{$('analyze').disabled=true;$('demoBtn').disabled=true;
+ $('status').textContent='Nemotron is looking at your pile… this can take up to a minute. Keep this page open.';
+ try{const d=await fetchJson('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({image_b64:imageB64,mime})});
+  show(d,d.mode==='demo');}
+ catch(e){$('status').textContent=e.message+' Your photo is still here — nothing was listed or guessed.'}
+ $('analyze').disabled=false;$('demoBtn').disabled=false};
 function show(d,isDemo){items=d.items;answers={};
  $('banner').style.display=isDemo?'block':'none';
  $('banner').textContent=isDemo?'Demo mode: recorded real Nemotron result (no API key on this server). Upload still works once a key is set.':'';
- $('status').textContent=items.length+' items found · model: '+d.model;
+ $('status').textContent=items.length?items.length+' items found · model: '+d.model
+  :'No items were identified in this photo. Spread items out in good light and try again, or try the demo photo.';
  const v=impact();v.piles++;v.items+=items.length;items.forEach(i=>v.routes[i.route]=(v.routes[i.route]||0)+1);saveImpact(v);
  $('traceBox').hidden=false;
- $('trace').innerHTML='Model: <b>'+d.model+'</b> via Nebius Token Factory · '+items.length+' items · '+
+ $('trace').innerHTML='Model: <b>'+esc(d.model)+'</b> via Nebius Token Factory · '+items.length+' items · '+
   items.filter(i=>i.verification_question).length+' verification questions · hazardous locked to official facilities · weight/price never guessed from the photo.';
  render()}
-async function reroute(){const d=await(await fetch('/api/reroute',{method:'POST',
- headers:{'Content-Type':'application/json'},body:JSON.stringify({items,answers})})).json();
+async function reroute(){try{const d=await fetchJson('/api/reroute',{method:'POST',
+ headers:{'Content-Type':'application/json'},body:JSON.stringify({items,answers})});
  items=d.items;render()}
-function answer(id,works){answers[id]={still_works:works};reroute()}
+ catch(e){$('status').textContent='Could not update the routes — check your connection and tap Yes/No again. Nothing was changed.'}}
+function answer(idx,works){answers[items[idx].id]={still_works:works};reroute()}
 function render(){const counts={};items.forEach(i=>counts[i.route]=(counts[i.route]||0)+1);
  $('summary').innerHTML=Object.keys(ROUTES).filter(r=>counts[r]).map(r=>
   `<span class="pill"><span class="dot" style="background:${ROUTES[r]}"></span>${LABEL[r]}: ${counts[r]}</span>`).join('');
- $('cards').innerHTML=items.map(i=>`<div class="card" style="border-top-color:${ROUTES[i.route]}">
+ $('cards').innerHTML=items.map((i,idx)=>`<div class="card" style="border-top-color:${ROUTES[i.route]}">
   <div class="route" style="color:${ROUTES[i.route]}">${LABEL[i.route]}</div>
-  <h3>${i.name}</h3>
-  <div class="meta">${i.condition} · ${i.material}${i.hazards&&i.hazards.length?' · ⚠ '+i.hazards.join(', '):''}</div>
-  <p class="reason">${i.reason}</p>
-  ${i.verification_question?`<div class="q"><b>Quick check before we route this →</b><br>${i.verification_question}<br>
-    <button onclick="answer('${i.id}',true)">Yes</button>
-    <button class="ghost" onclick="answer('${i.id}',false)">No</button></div>`:''}
+  <h3>${esc(i.name)}</h3>
+  <div class="meta">${esc(i.condition)} · ${esc(i.material)}${i.hazards&&i.hazards.length?' · ⚠ '+esc(i.hazards.join(', ')):''}</div>
+  <p class="reason">${esc(i.reason)}</p>
+  ${i.verification_question?`<div class="q"><b>Quick check before we route this →</b><br>${esc(i.verification_question)}<br>
+    <button onclick="answer(${idx},true)">Yes</button>
+    <button class="ghost" onclick="answer(${idx},false)">No</button></div>`:''}
   <div class="meta" style="margin-top:8px">${(i.confidence||0)>=0.8?'Likely':(i.confidence||0)>=0.5?'Probably':'Not sure — please confirm'} · ${Math.round((i.confidence||0)*100)}%</div>
   <div class="conf"><i style="width:${Math.round((i.confidence||0)*100)}%"></i></div></div>`).join('');
  const sell=items.filter(i=>i.listing_eligible);
@@ -147,12 +162,12 @@ function render(){const counts={};items.forEach(i=>counts[i.route]=(counts[i.rou
  $('listing').value=sell.map(i=>`${i.route==='sell'?'FOR SALE':'FREE / DONATE'}: ${i.name} (${i.condition}, ${i.material}). Pickup only. Message me if interested.`).join('\n');
  const rec=items.filter(i=>i.route==='recycle'&&i.deposit_eligible);
  $('depositBox').hidden=!rec.length;
- $('deposit').value='WASTE BANK DEPOSIT\n'+rec.map(i=>`- ${i.name} (${i.material})`).join('\n')+'\nSorted at home with ReLoop.';
+ $('deposit').value='WASTE BANK DEPOSIT\n'+rec.map(i=>`- ${i.name} (${i.material}): not weighed yet`).join('\n')+'\nWeigh each item yourself — ReLoop never guesses weight or points.\nSorted at home with ReLoop.';
  $('kgBox').hidden=!items.length;
  $('kgRows').innerHTML=Object.keys(ROUTES).filter(r=>counts[r]).map(r=>
   `<p><span class="dot" style="background:${ROUTES[r]}"></span>${LABEL[r]} (${counts[r]} items)
-   <input type="number" min="0" step="0.1" value="0" oninput="kg()"> kg</p>`).join('');kg()}
-function kg(){let t=0;document.querySelectorAll('#kgRows input').forEach(i=>t+=parseFloat(i.value)||0);
+   <input type="number" min="0" step="0.1" value="0" inputmode="decimal" aria-label="Kilograms you weighed for ${LABEL[r]}" oninput="kg()"> kg</p>`).join('');kg()}
+function kg(){let t=0;document.querySelectorAll('#kgRows input').forEach(i=>t+=Math.max(0,parseFloat(i.value)||0));
  $('kgTotal').textContent=t.toFixed(1)+' kg';
  const prev=parseFloat(document.body.dataset.kgCounted||'0');const v=impact();
  v.kg=Math.max(0,(v.kg||0)-prev+t);document.body.dataset.kgCounted=t;saveImpact(v)}

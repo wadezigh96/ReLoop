@@ -50,6 +50,14 @@ tokens — one photo costs well under one US cent).
 
 ## Run it
 
+Hosted demo: https://reloop-t6zy.onrender.com/ — free tier, so it may
+sleep when idle and the first load can take up to a minute. Live photo
+analysis needs a Nebius Token Factory API key (with available
+balance/credits) configured on the server; without one, or if the
+provider is unreachable / out of credits / rate-limited, the app says
+live analysis is unavailable and offers the recorded demo photo or a
+retry — it never invents items or listings.
+
 Python 3.10+, standard library only. No dependencies to install.
 
 ```bash
@@ -76,7 +84,8 @@ python3 mcp_server.py   # stdio; NEBIUS_API_KEY in env for live mode
 ## Test
 
 ```bash
-python3 -m pytest tests/ -q    # 43 tests: routing, MCP, client, app
+python3 -m pytest tests/ -q    # 60 tests: routing, MCP, client, app,
+                               # provider failure states
 python3 run_test.py            # 10 photos -> results/*.json (needs key)
 python3 score.py               # recall vs fixtures/ground_truth.json
 ```
@@ -88,7 +97,7 @@ python3 score.py               # recall vs fixtures/ground_truth.json
 - `reloop/validate.py` — input caps, image magic-byte checks
 - `reloop/outputs.py` — listing drafts + waste-bank deposit cards
 - `AUDIT.md` — enforced safeguards and honest limits
-- `static/index.html` — mobile-first UI, English
+- `static/index.html` — mobile-first UI, English + Bahasa Indonesia toggle
 - `reloop/prompt.py` — vision prompt + strict JSON schema
 - `reloop/client.py` — Token Factory client, key from environment only
 - `reloop/routing.py` — transparent routing rules
@@ -103,6 +112,12 @@ python3 score.py               # recall vs fixtures/ground_truth.json
   what it is worth — verification answers and user-entered weight only.
 - Hazardous items get a warning and official-facility routing, never
   disassembly instructions.
+- Live analysis depends on the Nebius API key and account balance on
+  the server; provider failures (timeout, 401/402/429/5xx, invalid
+  model JSON) surface as "analysis unavailable — try the demo photo
+  or retry", with no fabricated results.
+- The waste-bank card reports only kilograms you weighed; it does not
+  estimate waste-bank points or money (rates differ per bank).
 - No payments, no marketplace, no accounts, photos are not stored.
 
 ## License

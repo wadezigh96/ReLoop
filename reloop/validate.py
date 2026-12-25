@@ -152,6 +152,8 @@ def validate_answers(raw) -> dict:
 
 
 def validate_weight_kg(value, field: str = "weight_kg") -> float:
+    if isinstance(value, bool):  # True is not "1 kg the user weighed"
+        raise ValidationError(f"{field} must be a number")
     try:
         weight = float(value)
     except (TypeError, ValueError):

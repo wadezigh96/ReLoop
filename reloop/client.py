@@ -13,6 +13,12 @@ written to a file, logged, or printed.
 Retries: network errors, HTTP 429 and 5xx are retried up to 2 extra
 times with backoff. Other 4xx are never retried, except the one
 response_format fallback (json_schema -> json_object).
+
+Failure contract: every provider failure (timeout, 401/402/403/429/
+5xx, invalid JSON, unexpected shape) raises ProviderError with an
+honest, user-safe message — never the key, never the raw provider
+body, never a fabricated result. Callers show the message and offer
+the recorded demo photo / a retry instead.
 """
 from __future__ import annotations
 
@@ -25,7 +31,7 @@ import urllib.request
 from pathlib import Path
 
 from .prompt import ITEM_SCHEMA, SYSTEM_PROMPT, USER_TEXT
-from .validate import sniff_image, validate_items
+from .validate import ValidationError, sniff_image, validate_items
 
 BASE_URL = os.environ.get("NEBIUS_BASE_URL",
                           "https://api.tokenfactory.nebius.com/v1/")
@@ -34,8 +40,34 @@ DEFAULT_TIMEOUT = 120
 MAX_RETRIES = 2
 
 
+UNAVAILABLE = ("Live analysis is unavailable right now. "
+               "Try the demo photo, or retry in a few minutes.")
+
+
 class ProviderError(RuntimeError):
-    """Token Factory call failed; message never contains the key."""
+    """Token Factory call failed; message never contains the key.
+
+    status: provider HTTP status when there is one (401/402/429/...),
+    else None (timeout, network, invalid model output).
+    """
+
+    def __init__(self, message: str, status: int | None = None):
+        super().__init__(message)
+        self.status = status
+
+
+def _http_message(code: int) -> str:
+    if code in (401, 403):
+        why = "the API key was rejected or has no access"
+    elif code == 402:
+        why = "the Nebius account has no available balance/credits"
+    elif code == 429:
+        why = "the provider rate limit was hit"
+    elif code >= 500:
+        why = "the provider returned a server error"
+    else:
+        why = "the provider rejected the request"
+    return f"{UNAVAILABLE} (Token Factory HTTP {code}: {why}.)"
 
 
 def has_credentials() -> bool:
@@ -67,12 +99,24 @@ def _request(payload: dict) -> urllib.request.Request:
 
 
 def _post(payload: dict, timeout: int) -> dict:
-    last_error: Exception | None = None
+    last_error: ProviderError | None = None
     for attempt in range(MAX_RETRIES + 1):
         try:
             with urllib.request.urlopen(_request(payload),
                                         timeout=timeout) as resp:
-                return json.load(resp)
+                body = json.load(resp)
+            if not isinstance(body, dict):
+                raise ProviderError(
+                    f"{UNAVAILABLE} (Provider returned an unexpected "
+                    "response.)")
+            return body
+        except ProviderError:
+            raise
+        except json.JSONDecodeError:
+            # e.g. an HTML error/wake-up page instead of JSON.
+            raise ProviderError(
+                f"{UNAVAILABLE} (Provider returned invalid JSON.)"
+            ) from None
         except urllib.error.HTTPError as e:
             detail = e.read().decode(errors="replace")[:500]
             if e.code == 400 and "response_format" in detail \
@@ -81,19 +125,28 @@ def _post(payload: dict, timeout: int) -> dict:
                 payload = {**payload,
                            "response_format": {"type": "json_object"}}
                 continue
+            # Raw provider body is never surfaced to the user.
             if e.code == 429 or e.code >= 500:
-                last_error = ProviderError(f"Token Factory HTTP {e.code}")
+                last_error = ProviderError(_http_message(e.code),
+                                           status=e.code)
             else:
-                raise ProviderError(
-                    f"Token Factory HTTP {e.code}: {detail}") from None
+                raise ProviderError(_http_message(e.code),
+                                    status=e.code) from None
         except (urllib.error.URLError, TimeoutError, OSError) as e:
-            last_error = ProviderError(f"Token Factory unreachable: {e}")
+            timed_out = isinstance(e, TimeoutError) or isinstance(
+                getattr(e, "reason", None), TimeoutError)
+            last_error = ProviderError(
+                f"{UNAVAILABLE} (Token Factory "
+                f"{'timed out' if timed_out else 'is unreachable'}.)")
         if attempt < MAX_RETRIES:
             time.sleep(1.5 * (attempt + 1))
-    raise last_error or ProviderError("Token Factory call failed")
+    raise last_error or ProviderError(UNAVAILABLE)
 
 
-def _parse_items(content: str) -> list[dict]:
+def _parse_items(content) -> list[dict]:
+    if not isinstance(content, str) or not content.strip():
+        raise ProviderError(
+            f"{UNAVAILABLE} (Model returned no usable output.)")
     if "</think>" in content:
         content = content.rsplit("</think>", 1)[1]
     content = content.strip().removeprefix("```json") \
@@ -103,9 +156,25 @@ def _parse_items(content: str) -> list[dict]:
     except json.JSONDecodeError:
         start, end = content.find("{"), content.rfind("}")
         if start < 0 or end <= start:
-            raise ProviderError("model returned non-JSON output") from None
-        parsed = json.loads(content[start:end + 1])
-    return validate_items(parsed.get("items", []))
+            raise ProviderError(
+                f"{UNAVAILABLE} (Model returned non-JSON output.)"
+            ) from None
+        try:
+            parsed = json.loads(content[start:end + 1])
+        except json.JSONDecodeError:
+            raise ProviderError(
+                f"{UNAVAILABLE} (Model returned invalid JSON.)"
+            ) from None
+    if not isinstance(parsed, dict) \
+            or not isinstance(parsed.get("items"), list):
+        raise ProviderError(
+            f"{UNAVAILABLE} (Model returned an unexpected result "
+            "shape.)")
+    try:
+        return validate_items(parsed["items"])
+    except ValidationError:
+        raise ProviderError(
+            f"{UNAVAILABLE} (Model returned invalid items.)") from None
 
 
 def analyze_photo_bytes(raw: bytes, timeout: int = DEFAULT_TIMEOUT) -> dict:
@@ -133,10 +202,14 @@ def analyze_photo_bytes(raw: bytes, timeout: int = DEFAULT_TIMEOUT) -> dict:
     try:
         content = body["choices"][0]["message"]["content"]
     except (KeyError, IndexError, TypeError):
-        raise ProviderError("unexpected Token Factory response") from None
+        raise ProviderError(
+            f"{UNAVAILABLE} (Unexpected Token Factory response.)"
+        ) from None
+    usage = body.get("usage")
+    model = body.get("model")
     return {"items": _parse_items(content),
-            "usage": body.get("usage", {}),
-            "model": body.get("model", MODEL)}
+            "usage": usage if isinstance(usage, dict) else {},
+            "model": model if isinstance(model, str) and model else MODEL}
 
 
 def analyze_photo(path: str | Path, timeout: int = DEFAULT_TIMEOUT) -> dict:
